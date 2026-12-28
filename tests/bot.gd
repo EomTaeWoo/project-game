@@ -1,5 +1,6 @@
 extends RefCounted
 ## 테스트용 봇: 실제 입력(Input 액션)만으로 조작한다. 장판이 보이면 비키고, 아니면 가까운 적을 때린다.
+const Combat := preload("res://data/combat_data.gd")
 const MOVES := ["move_left", "move_right", "move_up", "move_down"]
 const ACTIONS := ["attack", "skill_1", "skill_2", "skill_3", "skill_4", "awakening"]
 
@@ -18,7 +19,7 @@ func press(action: String) -> void:
 ## 체력이 다하면 게임오버로 판이 끝나므로, 진행만 보는 테스트에서는 위험해지면 채워 준다(가장 센 공격이 180). 채웠으면 true.
 func top_up() -> bool:
 	if p.hp > 180 or p.hp <= 0: return false
-	p.hp = 500
+	p.hp = Combat.PLAYER_HP
 	return true
 
 
@@ -32,9 +33,14 @@ func walk_to(goal: Vector2) -> void:
 	if absf(to.y) > 12.0: press("move_down" if to.y > 0.0 else "move_up")
 
 
+## 이 장판을 보고 피할 것인가. 사람을 흉내 내는 봇(human_bot.gd)이 바꾼다.
+func sees(_zone) -> bool:
+	return true
+
+
 func dodge() -> bool:
 	for zone in main.get_node("Hazards").get_children():
-		if zone.is_queued_for_deletion(): continue
+		if zone.is_queued_for_deletion() or not sees(zone): continue
 		if zone.shape == "flood":
 			walk_to(zone.position)
 			return true

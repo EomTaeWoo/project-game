@@ -4,6 +4,7 @@ extends "res://scripts/enemy.gd"
 ## 빈 반대쪽으로 돌아가거나 뒤에서 비켜서서 기다리고, 서 있는 몬스터끼리는 서로 밀어낸다.
 
 const Data := preload("res://data/monster_data.gd")
+const Difficulty := preload("res://data/difficulty_data.gd")
 const Hit := preload("res://scripts/hit_resolver.gd")
 const Art := preload("res://scripts/monster_art.gd")
 const HazardZone := preload("res://scripts/hazard_zone.gd")
@@ -32,7 +33,7 @@ func _ready() -> void:
 	data = _load_data()
 	size = data.size
 	fill = data.fill
-	max_hp = data.hp
+	max_hp = roundi(data.hp * Difficulty.level().enemy_hp)
 	super_armor = data.super_armor
 	shadow.radius = data.shadow
 	super()

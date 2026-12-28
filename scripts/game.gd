@@ -4,12 +4,13 @@ extends Node
 ## 판 밖에 남는 상태(배속, 일시정지, 누르고 있던 터치)는 각각 room_flow.gd, 여기, touch_controls.gd가 푼다.
 
 const MainScene := preload("res://scenes/main.tscn")
+const Difficulty := preload("res://data/difficulty_data.gd")
 const Room := preload("res://scripts/room_config.gd")
 const UiText := preload("res://scripts/ui_text.gd")
 const FADE_TIME := 0.3
 
 var run: Node2D            # 진행 중인 판. 타이틀에서는 null
-var _debug_on := true      # 판이 바뀌어도 디버그 표시 여부를 이어 간다
+var _debug_on := OS.is_debug_build()   # 배포판(release)은 꺼진 채 시작한다. 판이 바뀌어도 표시 여부를 이어 간다
 
 @onready var run_root: Node = $Run
 @onready var title_layer: CanvasLayer = $TitleBack
@@ -71,7 +72,7 @@ func _on_ended(outcome: String) -> void:
 	run.touch.release_all()
 	run.touch.visible = false
 	if outcome == "gameover":
-		menu.stats = "방 %d/%d      시간 %s      최대 콤보 %d" % [run.rooms.index + 1, run.rooms.Data.ROOMS.size(),
+		menu.stats = "%s      방 %d/%d      시간 %s      최대 콤보 %d" % [Difficulty.level().name, run.rooms.index + 1, run.rooms.Data.ROOMS.size(),
 			UiText.clock(run.rooms.elapsed), run.combo.best]
 	menu.open(outcome)
 
@@ -84,6 +85,8 @@ func _choose(id: String) -> void:
 			resume()
 		"title":
 			show_title()
+		"difficulty":
+			Difficulty.toggle()
 		"mute":
 			Sound.toggle_mute()
 

@@ -5,6 +5,7 @@ extends Control
 
 signal chosen(id: String)
 
+const Difficulty := preload("res://data/difficulty_data.gd")
 const Result := preload("res://scripts/result_screen.gd")
 const UiText := preload("res://scripts/ui_text.gd")
 const GOLD := Color("FFC53D")
@@ -51,7 +52,8 @@ func open(which: String) -> void:
 	_presses.clear()
 	match kind:
 		"title":
-			_add("start", "시작", Vector2(960.0, 640.0))
+			_add("start", "시작", Vector2(735.0, 640.0))
+			_add("difficulty", "난이도", Vector2(1185.0, 640.0))
 		"pause":
 			_add("resume", "계속하기", Vector2(960.0, 500.0))
 			_add("restart", "다시 시작", Vector2(960.0, 620.0))
@@ -181,7 +183,12 @@ func _draw_button(item: Dictionary, on: bool) -> void:
 	var rect: Rect2 = item.rect
 	draw_rect(rect, NAVY.lightened(0.12) if on else Color(NAVY, 0.9))
 	draw_rect(rect, GOLD if on else FRAME, false, 6.0 if on else 3.0)
-	var text: String = item.text if item.id != "mute" else ("소리 켜기" if Sound.muted else "소리 끄기")
+	var text: String = item.text
+	match item.id:
+		"mute":
+			text = "소리 켜기" if Sound.muted else "소리 끄기"
+		"difficulty":
+			text += ": " + Difficulty.level().name
 	UiText.draw(self, text, rect.position + Vector2(0.0, BUTTON.y * 0.5 + 17.0), BUTTON.x, 48, GOLD if on else Color.WHITE)
 
 

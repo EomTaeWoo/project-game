@@ -3,6 +3,7 @@ extends Control
 ## 보상 화면에는 소요 시간과 최대 콤보도 보여 준다. 다시 하기 / 타이틀 버튼은 menu_screen.gd가 그린다.
 
 const Data := preload("res://data/boss_data.gd")
+const Difficulty := preload("res://data/difficulty_data.gd")
 const UiText := preload("res://scripts/ui_text.gd")
 const GOLD := Color("FFC53D")
 const FRAME := Color("C9A227")
@@ -65,7 +66,7 @@ func _draw_reward() -> void:
 		return
 	_text("획득 보상", Vector2(560.0, 185.0), 800.0, 72, GOLD)
 	draw_line(Vector2(620.0, 215.0), Vector2(1300.0, 215.0), FRAME, 3.0)
-	_draw_stat("걸린 시간", UiText.clock(elapsed), 275.0)
+	_draw_stat("걸린 시간 (%s)" % Difficulty.level().name, UiText.clock(elapsed), 275.0)
 	_draw_stat("최대 콤보", str(best_combo), 335.0)
 	for i in Data.REWARDS.size():
 		var k := clampf((_t - 0.4 - i * ROW_DELAY) / 0.2, 0.0, 1.0)

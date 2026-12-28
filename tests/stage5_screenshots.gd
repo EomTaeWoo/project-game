@@ -20,7 +20,7 @@ func _ready() -> void:
 	await frames(130)
 	var s = m.player.skills
 	m.touch.visible = false
-	m.player.hp = 320; s.mp = 46.0; s.gauge = 100.0
+	m.player.hp = 1540; s.mp = 46.0; s.gauge = 100.0
 	s.cooldowns.assign([3.4, 0.0, 6.9, 0.5, 0.0])
 	for i in 12: m.combo.register_hit()
 	await frames(6); await shot("hud_keyboard")

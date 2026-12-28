@@ -23,20 +23,20 @@ const KINDS := {
 	# 근접형: 붙어서 휘두르기
 	"melee": {
 		"size": Vector2(112.0, 165.0), "fill": Color("9B59B6"), "shadow": Vector2(66.0, 19.0),
-		"hp": 110, "super_armor": false, "speed": Vector2(240.0, 175.0),
+		"hp": 150, "super_armor": false, "speed": Vector2(240.0, 175.0),
 		"stand": 112.0, "reach": 165.0, "windup": 0.5, "strike": 0.25, "cooldown": Vector2(1.2, 2.2),
 		"attack": {"damage": 40, "knockback": 50.0, "hitstun": 0.35, "knockdown": false, "hitstop": 0.03}},
 	# 원거리형: keep.x ~ keep.y 거리를 유지하며 같은 라인으로 투사체 발사
 	"ranged": {
 		"size": Vector2(96.0, 175.0), "fill": Color("6C3483"), "shadow": Vector2(58.0, 17.0),
-		"hp": 80, "super_armor": false, "speed": Vector2(210.0, 160.0),
+		"hp": 105, "super_armor": false, "speed": Vector2(210.0, 160.0),
 		"keep": Vector2(430.0, 680.0), "reach": 760.0, "windup": 0.6, "strike": 0.3, "cooldown": Vector2(1.8, 2.8),
 		"projectile": {"speed": 560.0, "range": 1300.0},
 		"attack": {"damage": 30, "knockback": 35.0, "hitstun": 0.3, "knockdown": false, "hitstop": 0.03}},
 	# 덩치형: 슈퍼아머. 발밑 붉은 원형 장판 예고(windup) 뒤 내려찍기. windup은 0.8초 이상을 지킨다.
 	"heavy": {
 		"size": Vector2(210.0, 270.0), "fill": Color("565D6D"), "shadow": Vector2(120.0, 32.0),
-		"hp": 340, "super_armor": true, "speed": Vector2(105.0, 85.0),
+		"hp": 480, "super_armor": true, "speed": Vector2(105.0, 85.0),
 		"stand": 170.0, "reach": 230.0, "windup": 1.1, "strike": 0.6, "cooldown": Vector2(1.6, 2.4),
 		"radius": Vector2(240.0, 85.0), "shake": 10.0,
 		"attack": {"damage": 110, "knockback": 140.0, "hitstun": 0.0, "knockdown": true, "hitstop": 0.06}},

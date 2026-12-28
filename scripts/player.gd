@@ -4,6 +4,7 @@ extends Node2D
 
 const Room := preload("res://scripts/room_config.gd")
 const Combat := preload("res://data/combat_data.gd")
+const Difficulty := preload("res://data/difficulty_data.gd")
 const Hit := preload("res://scripts/hit_resolver.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Rig := preload("res://scripts/rig.gd")
@@ -176,7 +177,8 @@ func is_down() -> bool:
 func take_hit(dir: int, attack: Dictionary) -> bool:
 	if not can_be_hit():
 		return false
-	hp = maxi(0, hp - attack.damage)
+	var damage := roundi(attack.damage * Difficulty.level().damage)
+	hp = maxi(0, hp - damage)
 	flash = Combat.HIT_FLASH
 	hitstop = attack.hitstop
 	invuln = Combat.PLAYER_HIT_INVULN
@@ -193,7 +195,7 @@ func take_hit(dir: int, attack: Dictionary) -> bool:
 	if attack.knockdown or hp <= 0:
 		state = "knockdown"
 		_vz = Combat.LAUNCH_SPEED
-	Fx.hurt_number(get_tree(), position + Vector2(0.0, -270.0), attack.damage)
+	Fx.hurt_number(get_tree(), position + Vector2(0.0, -270.0), damage)
 	Fx.spark(get_tree(), position + Vector2(-dir * 24.0, -120.0), attack.knockdown)
 	return true
 

@@ -34,7 +34,7 @@ const COMBO := [
 ]
 
 ## 플레이어 체력과 피격(단계 3)
-const PLAYER_HP := 500
+const PLAYER_HP := 2500
 const PLAYER_HIT_INVULN := 0.8     # 맞은 순간부터의 무적(경직 0.35초보다 길어 연속 피격이 없다)
 const PLAYER_DOWN_TIME := 0.6
 const PLAYER_GETUP_TIME := 0.35
