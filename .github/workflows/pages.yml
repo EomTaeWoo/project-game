@@ -1,0 +1,68 @@
+# 웹 빌드를 GitHub Pages에 올린다. main에 머지될 때마다 배포하고, PR에서는 빌드가 되는지만 확인한다.
+# 처음 한 번은 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꿔 두어야 한다.
+name: 웹 배포
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.3-stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Godot 캐시
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}-web-nothreads
+      - name: Godot와 웹 템플릿 받기
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd "$RUNNER_TEMP"
+          base=https://github.com/godotengine/godot/releases/download/$GODOT
+          for f in Godot_v${GODOT}_linux.x86_64.zip Godot_v${GODOT}_export_templates.tpz SHA512-SUMS.txt; do
+            curl -fsSLO --retry 3 "$base/$f"
+          done
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          unzip -qj Godot_v${GODOT}_linux.x86_64.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT}_linux.x86_64 ~/godot/godot
+          unzip -qj Godot_v${GODOT}_export_templates.tpz templates/version.txt 'templates/web_nothreads*' -d ~/godot/templates
+      - name: 웹 빌드
+        run: |
+          templates=~/.local/share/godot/export_templates/${GODOT/-/.}
+          mkdir -p "$(dirname "$templates")" build/web
+          ln -s ~/godot/templates "$templates"
+          ~/godot/godot --headless --path . --import
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
+          python3 tools/web_postprocess.py build/web
+          test -s build/web/index.pck && test -s build/web/index.wasm.gz
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

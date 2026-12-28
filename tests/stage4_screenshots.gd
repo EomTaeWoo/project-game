@@ -14,7 +14,7 @@ func shot(name: String) -> void:
 ## 패턴을 시작해 예고 도중과 타격 순간을 찍는다.
 func capture(which: String, tag: String, at: Vector2, boss_at: Vector2) -> void:
 	while p.state != "free" or boss.state != "idle": await frames(5)
-	p.position = at; p.invuln = 0.0; p.hp = 500; boss.position = boss_at; boss.cooldown = 99.0
+	p.position = at; p.invuln = 0.0; p.hp = preload("res://data/combat_data.gd").PLAYER_HP; boss.position = boss_at; boss.cooldown = 99.0
 	await frames(50)
 	boss.position = boss_at; boss.cooldown = 99.0
 	boss.start_pattern(which)

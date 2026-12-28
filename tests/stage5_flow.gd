@@ -100,7 +100,7 @@ func _ready() -> void:
 	await key(KEY_ENTER)
 	check("Enter로 시작", game.run != null and game.menu.kind == "")
 	var fresh := snapshot()
-	check("시작 상태", fresh.hp == 500 and fresh.mp == 100.0 and fresh.gauge == 0.0 and fresh.cd == [0.0, 0.0, 0.0, 0.0, 0.0])
+	check("시작 상태", fresh.hp == preload("res://data/combat_data.gd").PLAYER_HP and fresh.mp == 100.0 and fresh.gauge == 0.0 and fresh.cd == [0.0, 0.0, 0.0, 0.0, 0.0])
 	await pausing()
 	await dirty()
 	var used := snapshot()

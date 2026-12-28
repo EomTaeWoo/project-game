@@ -31,7 +31,7 @@ const KINDS := {
 	"named": {
 		"title": "가시덤불 파수꾼", "bar": Color("9B59B6"),
 		"size": Vector2(170.0, 250.0), "fill": Color("4F6B58"), "shadow": Vector2(105.0, 28.0),
-		"hp": 1000, "super_armor": true, "spawn_time": 1.0, "stand": 330.0,
+		"hp": 1450, "super_armor": true, "spawn_time": 1.0, "stand": 330.0,
 		"summon": {"at": 0.6, "windup": 0.8, "wave": [
 			["melee", "portal", Vector2(-420, 690)], ["melee", "portal", Vector2(420, 880)]]},
 		"phases": [
@@ -44,7 +44,7 @@ const KINDS := {
 	"boss": {
 		"title": "달물결 섭정", "bar": Color("2EC4B6"),
 		"size": Vector2(220.0, 340.0), "fill": Color("34508A"), "shadow": Vector2(140.0, 36.0),
-		"hp": 2800, "super_armor": true, "spawn_time": INTRO_TIME, "stand": 240.0,
+		"hp": 3800, "super_armor": true, "spawn_time": INTRO_TIME, "stand": 240.0,
 		"phase2_at": 0.5,
 		"phases": [
 			{"speed": Vector2(170.0, 130.0), "cooldown": Vector2(1.2, 1.8), "patterns": {

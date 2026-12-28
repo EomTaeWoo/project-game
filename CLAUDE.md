@@ -42,10 +42,10 @@
 | 3 몬스터와 방 진행(몬스터 3종 AI·플레이어 피격·방 3개·GO) | #7 | PR #8 머지 완료 |
 | 4 보스전(네임드·보스 2단계·체력바·달빛 바다·MISSION Clear·보상 화면) | #9 | PR #10 머지 완료 |
 | 5 HUD와 게임 흐름(체력·마나·게이지 바·스킬 아이콘·타이틀·일시정지·게임오버·다시 하기) | #11 | PR #12 머지 완료 |
-| 6 그래픽 마감(SVG 조각 그림·패럴랙스 배경·이펙트·한글 글꼴·소리) | #13 | 구현 완료, 머지 대기 |
-| 7 밸런스와 배포 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
+| 6 그래픽 마감(SVG 조각 그림·패럴랙스 배경·이펙트·한글 글꼴·소리) | #13 | PR #14 머지 완료 |
+| 7 밸런스와 배포(수치 조정·난이도·GitHub Pages·README·Kenney 효과음) | #15 | 구현 완료, 머지 대기 |
 
-단계 7 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
+계획한 단계는 7이 마지막이다. 새 작업은 이슈가 없으면 사용자에게 만들지 먼저 묻는다.
 
 ## 작업 방식
 
@@ -93,6 +93,8 @@ godot --headless --fixed-fps 60 --path . res://tests/stage4_run.tscn      # 봇�
 godot --headless --fixed-fps 60 --path . res://tests/stage5_flow.tscn     # 메뉴·일시정지·게임오버·재시작 때 상태 초기화
 godot --headless --fixed-fps 60 --path . res://tests/stage5_run.tscn      # 터치만으로 타이틀 → 보스 → 다시 하기, HUD 값 매 프레임 비교
 godot --headless --fixed-fps 60 --path . res://tests/stage6_finish.tscn   # 패럴랙스 속도·한글·소리와 배경음악 전환·음소거
+godot --headless --fixed-fps 60 --path . res://tests/stage7_difficulty.tscn  # 난이도 고르기·배율·재시작 때 유지
+python3 tools/balance.py godot 12     # 한 판 3~5분·보스전 1~2분 판정. 수치를 바꾸면 다시 잰다(4코어에서 2~4분)
 
 # 스크린샷 (리눅스는 xvfb 필요, /tmp/st1_*.png로 저장)
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage1_screenshots.tscn
@@ -111,8 +113,10 @@ python3 tools/web_postprocess.py build/web
 ```
 
 - `tests/`는 웹 빌드에서 빠진다(`exclude_filter="tests/*"`).
-- 단계 2~6 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
+- 단계 2~7 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
 - 웹 빌드는 wasm(35MB)을 gzip으로 줄이고 페이지가 `DecompressionStream`으로 풀어 쓴다. 정적 호스팅 아무 곳에나 `build/web`을 올리면 된다.
+- 배포: main에 머지되면 `.github/workflows/pages.yml`이 https://eomtaewoo.github.io/project-game/ 에 올린다. PR에서는 빌드만 한다.
+- `docs/`에는 `.gdignore`가 있어 Godot이 가져오지 않는다. README 그림은 `docs/images/`에 둔다.
 
 ## 코드 구조와 관례
 
@@ -125,11 +129,12 @@ python3 tools/web_postprocess.py build/web
 - `scripts/player_body.gd` — 플레이어 그리기. `attack_step`, `attack_time`으로 모션을 정한다.
 - `scripts/rig.gd` — SVG 조각을 관절마다 돌려 그리는 도우미. 조각 표 `data/sprite_parts.gd`는 `tools/art/build_sprites.py`가 만들므로 직접 고치지 않는다. 캐릭터 시트의 `.import`는 `svg/scale=2.0`이어야 한다. 물그림자(`Rig.reflection`)와 피격 플래시 재질도 여기 있다.
 - `scripts/background.gd` — 원경 0.2 / 중경 0.5 / 근경 1.0 레이어. 방이 바뀔 때만 `redraw()`하고 평소에는 위치만 옮긴다. `scripts/ambience.gd`(z -7)는 안개·반딧불·꽃잎.
-- `scripts/sound.gd` — autoload `Sound`. `play("이름")` / `hit()` / `music("garden" | "boss" | "")` / `muted`. 표는 `data/sound_data.gd`, 출처는 `assets/audio/CREDITS.md`.
+- `scripts/sound.gd` — autoload `Sound`. `play("이름")` / `hit()` / `music("garden" | "boss" | "")` / `muted`. 표는 `data/sound_data.gd`, 출처는 `assets/audio/CREDITS.md`. 효과음 대부분은 Kenney CC0 소리를 `tools/audio/build_kenney.py`로 다듬은 것이다(원본은 저장소에 없고 받는 법은 파일 머리말에 있다).
 - `scripts/ui_text.gd` — `draw()`는 Galmuri11 Bold(크기는 12의 배수로 맞춤), `body()`는 긴 문장용 Pretendard. 화면 문구는 한글로 쓴다.
 - `scripts/enemy.gd` — 적 공통(그룹 `enemies`). 몬스터와 더미가 상속해 `_act` / `_die` / `_draw_body`만 채운다. `super_armor`면 플래시만. 상태 idle / hitstun / airborne(띄우기, 추가타 가능) / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 보스도 이 인터페이스를 쓴다.
 - `scripts/monster.gd` — 몬스터 3종 AI·등장·서로 밀어내기(그룹 `monsters`). 수치 `data/monster_data.gd`, 그림 `scripts/monster_art.gd`.
 - `scripts/boss.gd` — 네임드·보스(`monster.gd` 상속). `start_pattern(이름)`으로 slam / charge / chain / flood를 시작하고 장판은 `_zones`로 관리한다. 수치 `data/boss_data.gd`, 그림 `scripts/boss_art.gd`(컷인 `boss_cutin.gd`와 함께 씀). 새 패턴의 예고(`warn`)는 0.8초 이상.
+- `data/difficulty_data.gd` — 난이도 배율(적 체력, 받는 피해). `monster.gd`의 `_ready()`와 `player.gd`의 `take_hit()`에서만 곱한다. 고른 값은 static이라 판이 바뀌어도 남는다.
 - `scripts/hazard_zone.gd` — 붉은 장판(타원 / 직사각형 / 안전지대가 있는 광역). 판정은 그림과 같은 `contains()`로 한다.
 - `scripts/room_flow.gd` — 무리 등장 → 전멸 → GO → 다음 방. 보스방은 intro → fight → finish(느린 화면) → clear → reward. 체력이 다하면 gameover. 끝나면 `ended("result" / "gameover")`를 보낸다. 구성은 `data/room_data.gd`. 방 폭은 `Room.width`이고 `main.gd`의 `set_room_width()`로만 바꾼다.
 - `scripts/skill_icon.gd` — 스킬 아이콘과 쿨타임 오버레이·글자. HUD와 터치 버튼이 함께 쓴다. 터치 버튼이 보이면 HUD의 아이콘 줄은 숨는다.

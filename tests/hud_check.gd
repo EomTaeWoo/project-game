@@ -4,7 +4,7 @@ static func diff(main) -> String:
 	var s: Dictionary = main.get_node("HUD/Status").shown
 	var p = main.player
 	if s.is_empty(): return ""     # 아직 한 번도 안 그림
-	if s.hp_text != "%d / 500" % p.hp or s.hp != p.hp: return "HP %s != %d" % [s.hp_text, p.hp]
+	if s.hp_text != "%d / %d" % [p.hp, p.Combat.PLAYER_HP] or s.hp != p.hp: return "HP %s != %d" % [s.hp_text, p.hp]
 	if int(s.mp_text.split(" ")[0]) != floori(p.skills.mp) or s.mp != p.skills.mp: return "MP %s != %f" % [s.mp_text, p.skills.mp]
 	if int(s.gauge_text) != floori(p.skills.gauge): return "GAUGE %s != %f" % [s.gauge_text, p.skills.gauge]
 	for i in 5:
