@@ -3,7 +3,7 @@ var main
 var f := 0
 var log := []
 func _ready() -> void:
-	main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://tests/training_room.tscn").instantiate()
 	add_child(main)
 func press(a: String, on: bool) -> void:
 	if on: Input.action_press(a)

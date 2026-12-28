@@ -8,7 +8,7 @@ var log := {}
 var hits_seen := []
 func _ready() -> void:
 	seed(7)
-	main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://tests/training_room.tscn").instantiate()
 	add_child(main)
 func numbers() -> Array:
 	var out := []

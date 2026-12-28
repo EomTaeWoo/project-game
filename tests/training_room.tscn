@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://tests/dummy.tscn" id="2_dummy"]
+[ext_resource type="Script" path="res://scripts/hazard_zone.gd" id="3_hazard"]
+
+[node name="Main" instance=ExtResource("1_main")]
+
+[node name="Rooms" parent="." index="0"]
+enabled = false
+
+[node name="HazardSample" type="Node2D" parent="." index="1"]
+z_index = -5
+position = Vector2(1200, 760)
+script = ExtResource("3_hazard")
+
+[node name="DummyFar" parent="World" index="1" instance=ExtResource("2_dummy")]
+position = Vector2(1000, 650)
+
+[node name="DummyMid" parent="World" index="2" instance=ExtResource("2_dummy")]
+position = Vector2(1500, 790)
+fill = Color(0.42, 0.2, 0.51, 1)
+attacks = true
+
+[node name="DummyNear" parent="World" index="3" instance=ExtResource("2_dummy")]
+position = Vector2(2600, 930)

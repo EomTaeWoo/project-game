@@ -78,6 +78,12 @@ func try_start() -> bool:
 	return true
 
 
+## 맞아서 끊긴 스킬. 이미 낸 마나와 쿨타임은 돌려주지 않는다.
+func cancel() -> void:
+	current = -1
+	_buffer = 0.0
+
+
 func phase() -> String:
 	if current < 0:
 		return ""

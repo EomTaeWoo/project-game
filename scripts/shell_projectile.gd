@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	position.x += dir * step
 	_travelled += step
 	queue_redraw()
-	var at_edge := position.x <= Room.EDGE_MARGIN or position.x >= Room.ROOM_WIDTH - Room.EDGE_MARGIN
+	var at_edge := position.x <= Room.EDGE_MARGIN or position.x >= Room.width - Room.EDGE_MARGIN
 	if at_edge or _travelled >= skill.range or _touches_enemy():
 		_explode()
 

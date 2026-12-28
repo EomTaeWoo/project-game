@@ -1,7 +1,7 @@
 extends Node
 var main; var f := 0; var p; var d
 func _ready() -> void:
-	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	main = load("res://tests/training_room.tscn").instantiate(); add_child(main)
 func _physics_process(_d: float) -> void:
 	f += 1
 	if f == 1:

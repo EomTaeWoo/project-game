@@ -44,7 +44,7 @@ func reset() -> void:
 
 func _ready() -> void:
 	seed(7)
-	main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://tests/training_room.tscn").instantiate()
 	add_child(main)
 	await frames(2)
 	p = main.get_node("World/Player"); combo = main.get_node("HUD/ComboCounter")

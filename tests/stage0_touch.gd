@@ -2,7 +2,7 @@ extends Node
 var main
 var f := 0
 func _ready() -> void:
-	main = load("res://scenes/main.tscn").instantiate()
+	main = load("res://tests/training_room.tscn").instantiate()
 	add_child(main)
 func w(v: Vector2) -> Vector2:
 	return get_viewport().get_final_transform() * v

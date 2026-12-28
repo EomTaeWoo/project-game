@@ -23,6 +23,16 @@ static func number(tree: SceneTree, pos: Vector2, value: int, crit: bool) -> voi
 	add(tree, "damage_numbers", t)
 
 
+## 플레이어가 받은 피해. 적에게 준 피해(흰색·노란색)와 구분되게 보라색으로 표시한다.
+static func hurt_number(tree: SceneTree, pos: Vector2, value: int) -> void:
+	var t := FloatingText.new()
+	t.text = "-%d" % value
+	t.color = Color("D9A6FF")
+	t.font_size = 52
+	t.position = pos
+	add(tree, "damage_numbers", t)
+
+
 static func callout(tree: SceneTree, pos: Vector2, text: String) -> void:
 	var t := FloatingText.new()
 	t.text = text
