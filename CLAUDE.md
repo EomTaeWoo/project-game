@@ -42,7 +42,7 @@
 | 3 몬스터와 방 진행(몬스터 3종 AI·플레이어 피격·방 3개·GO) | #7 | PR #8 머지 완료 |
 | 4 보스전(네임드·보스 2단계·체력바·달빛 바다·MISSION Clear·보상 화면) | #9 | PR #10 머지 완료 |
 | 5 HUD와 게임 흐름(체력·마나·게이지 바·스킬 아이콘·타이틀·일시정지·게임오버·다시 하기) | #11 | PR #12 머지 완료 |
-| 6 그래픽 마감(SVG 조각 그림·패럴랙스 배경·이펙트·한글 글꼴·소리) | #13 | 구현 완료, 머지 대기 |
+| 6 그래픽 마감(SVG 조각 그림·패럴랙스 배경·이펙트·한글 글꼴·소리) | #13 | PR #14 머지 완료, Kenney 효과음 교체는 머지 대기 |
 | 7 밸런스와 배포 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
 
 단계 7 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
@@ -125,7 +125,7 @@ python3 tools/web_postprocess.py build/web
 - `scripts/player_body.gd` — 플레이어 그리기. `attack_step`, `attack_time`으로 모션을 정한다.
 - `scripts/rig.gd` — SVG 조각을 관절마다 돌려 그리는 도우미. 조각 표 `data/sprite_parts.gd`는 `tools/art/build_sprites.py`가 만들므로 직접 고치지 않는다. 캐릭터 시트의 `.import`는 `svg/scale=2.0`이어야 한다. 물그림자(`Rig.reflection`)와 피격 플래시 재질도 여기 있다.
 - `scripts/background.gd` — 원경 0.2 / 중경 0.5 / 근경 1.0 레이어. 방이 바뀔 때만 `redraw()`하고 평소에는 위치만 옮긴다. `scripts/ambience.gd`(z -7)는 안개·반딧불·꽃잎.
-- `scripts/sound.gd` — autoload `Sound`. `play("이름")` / `hit()` / `music("garden" | "boss" | "")` / `muted`. 표는 `data/sound_data.gd`, 출처는 `assets/audio/CREDITS.md`.
+- `scripts/sound.gd` — autoload `Sound`. `play("이름")` / `hit()` / `music("garden" | "boss" | "")` / `muted`. 표는 `data/sound_data.gd`, 출처는 `assets/audio/CREDITS.md`. 효과음 대부분은 Kenney CC0 소리를 `tools/audio/build_kenney.py`로 다듬은 것이다(원본은 저장소에 없고 받는 법은 파일 머리말에 있다).
 - `scripts/ui_text.gd` — `draw()`는 Galmuri11 Bold(크기는 12의 배수로 맞춤), `body()`는 긴 문장용 Pretendard. 화면 문구는 한글로 쓴다.
 - `scripts/enemy.gd` — 적 공통(그룹 `enemies`). 몬스터와 더미가 상속해 `_act` / `_die` / `_draw_body`만 채운다. `super_armor`면 플래시만. 상태 idle / hitstun / airborne(띄우기, 추가타 가능) / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 보스도 이 인터페이스를 쓴다.
 - `scripts/monster.gd` — 몬스터 3종 AI·등장·서로 밀어내기(그룹 `monsters`). 수치 `data/monster_data.gd`, 그림 `scripts/monster_art.gd`.
