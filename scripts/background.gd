@@ -14,7 +14,7 @@ var exit_open := false:    # 방을 클리어하면 오른쪽 문이 열린다
 	set(value):
 		exit_open = value
 		queue_redraw()
-var last_room := false     # 마지막 방의 문은 보스방 입구
+var boss_gate := false     # 이 방의 문이 보스방 입구인가
 
 const PAD := 40.0   # 화면 흔들림 때 방 밖 빈 곳이 보이지 않게 더 그리는 여백
 
@@ -50,11 +50,11 @@ func _draw() -> void:
 		for i in 6:   # 열린 문에서 새어 나오는 빛
 			draw_rect(Rect2(w - 12 - 30.0 * (i + 1), horizon, 30.0 * (i + 1), Room.VIEW_SIZE.y - horizon + PAD),
 				Color(0.498, 0.906, 0.863, 0.05))
-	if last_room:
+	if boss_gate:
 		_draw_boss_gate(Vector2(w - 230.0, horizon))
 
 
-## 보스방 입구(단계 4에서 이어진다)
+## 보스방 입구
 func _draw_boss_gate(base: Vector2) -> void:
 	var stone := Color("565D6D")
 	draw_rect(Rect2(base + Vector2(-150, -330), Vector2(300, 330)), Color("0B1026"))
