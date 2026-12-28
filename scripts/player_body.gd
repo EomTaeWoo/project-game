@@ -10,7 +10,12 @@ const HAIR := Color("6C3483")
 const CANNON := Color("565D6D")
 const GLOW := Color("FFC53D")
 
+const Combat := preload("res://data/combat_data.gd")
+const SLASH := Color(0.498, 0.906, 0.863)   # 달빛 청록 궤적
+
 var moving := false
+var attack_step := -1      # -1 = 공격 안 함, 0~2 = 3연타 단계
+var attack_time := 0.0
 var _time := 0.0
 
 
@@ -36,11 +41,52 @@ func _draw() -> void:
 	draw_circle(head + Vector2(-38, 4), 16.0, HAIR)                        # 뒷머리
 	draw_circle(head + Vector2(22, 8), 6.0, OUTLINE)    # 눈: 바라보는 방향 표시
 	draw_line(head + Vector2(18, 26), head + Vector2(30, 24), OUTLINE, 3.0)
-	# 어깨에 멘 중화기(몸보다 크게 과장)
-	var cannon := Rect2(-70, -158 - bob, 170, 42)
+	# 어깨에 멘 중화기(몸보다 크게 과장). 공격 단계마다 각도를 바꿔 휘두른다.
+	var pose := _attack_pose()
+	var shoulder := Vector2(10, -138 - bob)
+	if pose.arc:
+		_draw_arc(shoulder, pose)
+	draw_set_transform(shoulder + Vector2(pose.push, 0), pose.angle, Vector2.ONE)
+	var cannon := Rect2(-80, -20, 170, 42)
 	_box(cannon, CANNON)
 	_box(Rect2(cannon.end.x - 14, cannon.position.y - 6, 26, 58), Color("3A3F4B"))
 	draw_rect(Rect2(cannon.position.x + 40, cannon.position.y + 16, 50, 14), GLOW)
+	if pose.blast > 0.0:   # 3타: 포구 폭발
+		var muzzle := Vector2(cannon.end.x + 18, 1)
+		draw_circle(muzzle, 46.0 * pose.blast, Color(1.0, 0.77, 0.24, 0.55 * pose.blast))
+		draw_circle(muzzle, 26.0 * pose.blast, Color(1.0, 0.95, 0.69, 0.9 * pose.blast))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 공격 단계별 중화기 각도/밀기/궤적. 판정 시간(active) 동안 궤적과 포구 폭발을 그린다.
+func _attack_pose() -> Dictionary:
+	var pose := {"angle": 0.0, "push": 0.0, "arc": false, "from": 0.0, "blast": 0.0}
+	if attack_step < 0:
+		return pose
+	var a: Dictionary = Combat.COMBO[attack_step]
+	var swing := clampf((attack_time - a.startup * 0.5) / (a.startup * 0.5 + a.active), 0.0, 1.0)
+	var active: bool = attack_time >= a.startup and attack_time <= a.startup + a.active + 0.05
+	match attack_step:
+		0:   # 위에서 아래로 내려치기
+			pose.from = -0.9
+			pose.angle = lerpf(-0.9, 0.6, swing)
+		1:   # 아래에서 위로 올려치기
+			pose.from = 0.7
+			pose.angle = lerpf(0.7, -0.8, swing)
+		2:   # 앞으로 내지르며 근접 포격
+			pose.angle = 0.0
+			pose.push = 40.0 * swing
+			if active:
+				pose.blast = 1.0 - clampf((attack_time - a.startup) / (a.active + 0.05), 0.0, 1.0)
+	pose.arc = active and attack_step < 2
+	return pose
+
+
+func _draw_arc(center: Vector2, pose: Dictionary) -> void:
+	var lo := minf(pose.from, pose.angle)
+	var hi := maxf(pose.from, pose.angle)
+	draw_arc(center, 150.0, lo, hi, 24, Color(SLASH, 0.35), 26.0)
+	draw_arc(center, 160.0, lo, hi, 24, Color(1, 1, 1, 0.9), 5.0)
 
 
 func _box(rect: Rect2, fill: Color) -> void:
