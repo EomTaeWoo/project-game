@@ -4,12 +4,13 @@ extends Node2D
 
 const Hit := preload("res://scripts/hit_resolver.gd")
 const Room := preload("res://scripts/room_config.gd")
+const Fx := preload("res://scripts/fx.gd")
 
 const HEIGHT := 120.0
 const RADIUS := 135.0
 const TRAIL := 0.3
-const EDGE := Color("7FE7DC")
-const CORE := Color("2EC4B6")
+const EDGE := Color("D9C2FF")
+const CORE := Color("9B59F0")
 
 var player: Node2D
 var skill: Dictionary
@@ -22,9 +23,7 @@ var _ghosts: Array[Vector2] = []   # x = 지나온 월드 X, y = 지난 시간
 
 
 func _ready() -> void:
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = mat
+	material = Fx.additive()
 	_start_x = position.x
 
 
@@ -64,7 +63,11 @@ func _draw() -> void:
 		var g := _ghosts[i]
 		_moon(Vector2(g.x - position.x, -HEIGHT), 0.13 * (1.0 - g.y / TRAIL), false)
 	if _flying:
-		_moon(Vector2(0.0, -HEIGHT), 0.85, true)
+		Fx.dot(self, Vector2(dir * 60.0, -HEIGHT), 210.0, Color(CORE, 0.5))
+		_moon(Vector2(0.0, -HEIGHT), 0.95, true)
+		for i in 6:   # 뒤로 흩어지는 달빛 조각
+			var k := fposmod(_travelled * 0.004 + i / 6.0, 1.0)
+			Fx.dot(self, Vector2(dir * (70.0 - 190.0 * k), -HEIGHT + sin(i * 2.6) * 110.0), 13.0 * (1.0 - k) + 3.0, Color(EDGE, 1.0 - k))
 
 
 ## 바깥 호와 안쪽 호 사이를 채운 초승달
@@ -79,7 +82,10 @@ func _moon(c: Vector2, alpha: float, edge: bool) -> void:
 	var pts := outer.duplicate()
 	inner.reverse()
 	pts.append_array(inner)
-	draw_colored_polygon(pts, Color(CORE, alpha))
+	var cols := PackedColorArray()   # 바깥날은 밝은 보라, 안쪽은 짙은 보라
+	for i in pts.size():
+		cols.append(Color(EDGE if i < 21 else CORE, alpha))
+	draw_polygon(pts, cols)
 	if edge:
-		draw_polyline(outer, Color(EDGE, alpha), 9.0)
-		draw_polyline(outer, Color(1.0, 1.0, 1.0, alpha), 4.0)
+		draw_polyline(outer, Color(EDGE, alpha), 10.0, true)
+		draw_polyline(outer, Color(1.0, 1.0, 1.0, alpha), 4.0, true)

@@ -41,10 +41,11 @@
 | 2 스킬과 이펙트(스킬 4개·각성기·쿨타임/마나/게이지·터치 스킬 버튼) | #5 | PR #6 머지 완료 |
 | 3 몬스터와 방 진행(몬스터 3종 AI·플레이어 피격·방 3개·GO) | #7 | PR #8 머지 완료 |
 | 4 보스전(네임드·보스 2단계·체력바·달빛 바다·MISSION Clear·보상 화면) | #9 | PR #10 머지 완료 |
-| 5 HUD와 게임 흐름(체력·마나·게이지 바·스킬 아이콘·타이틀·일시정지·게임오버·다시 하기) | #11 | 구현 완료, 머지 대기 |
-| 6 그래픽 마감 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
+| 5 HUD와 게임 흐름(체력·마나·게이지 바·스킬 아이콘·타이틀·일시정지·게임오버·다시 하기) | #11 | PR #12 머지 완료 |
+| 6 그래픽 마감(SVG 조각 그림·패럴랙스 배경·이펙트·한글 글꼴·소리) | #13 | 구현 완료, 머지 대기 |
+| 7 밸런스와 배포 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
 
-단계 6 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
+단계 7 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
 
 ## 작업 방식
 
@@ -60,13 +61,14 @@
 | 동작 | 키보드 | 터치 | 단계 |
 |---|---|---|---|
 | 이동 | 방향키 / WASD | 화면 왼쪽 절반 가상 패드 | 0 |
-| 기본 공격 | Z / J (누르고 있으면 연타) | 오른쪽 아래 ATK 버튼 | 1 |
+| 기본 공격 | Z / J (누르고 있으면 연타) | 오른쪽 아래 공격 버튼 | 1 |
 | 스킬 1~4 | 숫자 1~4 | ATK 주변 버튼 | 2 |
 | 각성기 | R | 스킬 버튼 위 R 버튼 | 2 |
 | 일시정지 | Esc / P | 오른쪽 위 II 버튼 | 5 |
+| 소리 끄기 / 켜기 | M | 오른쪽 위 스피커 버튼, 일시정지 메뉴 | 6 |
 | 메뉴 고르기 / 누르기 | 방향키·WASD / Enter·Space (마우스도 됨) | 버튼 터치 | 5 |
 | 점프 / 대시 | Space / Shift | 미정 | 이후 |
-| 디버그 표시 | F3 | 오른쪽 위 DEBUG 버튼 | 0 |
+| 디버그 표시 | F3 | 오른쪽 위 디버그 버튼 | 0 |
 
 입력 액션은 `scripts/game_input.gd`(autoload `GameInput`)에서 코드로 등록한다. `project.godot`의 InputMap은 쓰지 않는다.
 
@@ -90,6 +92,7 @@ godot --headless --fixed-fps 60 --path . res://tests/stage4_boss.tscn     # 체�
 godot --headless --fixed-fps 60 --path . res://tests/stage4_run.tscn      # 봇이 보스를 잡고 보상 화면까지 (시드 3개)
 godot --headless --fixed-fps 60 --path . res://tests/stage5_flow.tscn     # 메뉴·일시정지·게임오버·재시작 때 상태 초기화
 godot --headless --fixed-fps 60 --path . res://tests/stage5_run.tscn      # 터치만으로 타이틀 → 보스 → 다시 하기, HUD 값 매 프레임 비교
+godot --headless --fixed-fps 60 --path . res://tests/stage6_finish.tscn   # 패럴랙스 속도·한글·소리와 배경음악 전환·음소거
 
 # 스크린샷 (리눅스는 xvfb 필요, /tmp/st1_*.png로 저장)
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage1_screenshots.tscn
@@ -97,6 +100,10 @@ xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolutio
 xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage3_screenshots.tscn   # /tmp/st3_*.png
 xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage4_screenshots.tscn   # /tmp/st4_*.png
 xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage5_screenshots.tscn   # /tmp/st5_*.png
+xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage6_screenshots.tscn   # /tmp/st6_*.png, 실루엣 겹침·그리기 횟수도 잰다
+
+# 그림·소리 다시 만들기 (결과물은 저장소에 들어 있다)
+python3 tools/art/build_sprites.py && python3 tools/audio/make_audio.py && godot --headless --path . --import
 
 # 웹 빌드 (nothreads 템플릿, export_presets.cfg의 "Web" 프리셋)
 godot --headless --path . --export-release "Web" build/web/index.html
@@ -104,18 +111,22 @@ python3 tools/web_postprocess.py build/web
 ```
 
 - `tests/`는 웹 빌드에서 빠진다(`exclude_filter="tests/*"`).
-- 단계 2~5 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
+- 단계 2~6 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
 - 웹 빌드는 wasm(35MB)을 gzip으로 줄이고 페이지가 `DecompressionStream`으로 풀어 쓴다. 정적 호스팅 아무 곳에나 `build/web`을 올리면 된다.
 
 ## 코드 구조와 관례
 
 - `scenes/game.tscn` — 실행 씬(`scripts/game.gd`). 타이틀·메뉴(`Menu`, CanvasLayer 8, `scripts/menu_screen.gd`)를 갖고, 판마다 `main.tscn`을 새로 만들고 지운다. 다시 시작할 때 상태를 하나씩 되돌리는 코드를 만들지 않는다. 판 밖에 남는 것(배속·일시정지·누르고 있던 터치·static 값)만 직접 푼다.
 - `scenes/main.tscn` — 한 판. 테스트는 대부분 이 씬을 바로 연다. `World`(Y-sort: 플레이어·몬스터), `Rooms`(방 진행), `Hazards`(z -5, 장판), `Effects`(z 10), `DamageNumbers`(z 20), `Camera2D`, `Transition`(CanvasLayer 3, 방 전환 암전), `HUD`(CanvasLayer 4, 체력·마나·게이지·스킬 아이콘 `Status`(`scripts/hud.gd`)·콤보 카운터·GO 표시·보스 체력바), `TouchControls`(CanvasLayer 5), `Result`(CanvasLayer 6, MISSION Clear·보상 화면), `DebugLayer`(CanvasLayer 10).
-- z_index: 배경 -10, 그림자 -1, 캐릭터 0, 이펙트 10, 데미지 숫자 20. 장판 -5, 폭발의 넓은 빛 -6, 각성기 암전 -8, 달빛 바다(보스 2단계) -9.
+- z_index: 배경 -10, 그림자 -1, 캐릭터 0, 이펙트 10, 데미지 숫자 20. 장판 -5, 폭발의 넓은 빛 -6, 각성기 암전 -8, 달빛 바다(보스 2단계) -9, 안개·반딧불 -7.
 - `scripts/player.gd` — 상태 `free` / `attack` / `skill` / `hitstun` / `knockdown` / `down` / `getup` / `dead`. 체력이 다하면 `died`를 보내고 일어나지 않는다. `take_hit(dir, attack)`이 피격 진입점(무적이면 false). 공격 입력은 직접 엣지 검출 + 0.2초 버퍼(`is_action_just_pressed`는 터치에서 두 번 잡혀서 쓰지 않음). 판정은 `_resolve_hits()`.
 - `scripts/player_skills.gd` — 플레이어의 자식 `Skills`. 스킬 입력·쿨타임·마나·게이지와 발동. 수치는 `data/skill_data.gd`.
 - `scripts/hit_resolver.gd` — 기본공격과 스킬이 함께 쓰는 타격 처리(Counter/Back Attack/크리티컬/콤보/게이지)와 범위 도우미.
-- `scripts/player_body.gd` — 플레이어 그리기(임시 도형). `attack_step`, `attack_time`으로 모션을 그린다.
+- `scripts/player_body.gd` — 플레이어 그리기. `attack_step`, `attack_time`으로 모션을 정한다.
+- `scripts/rig.gd` — SVG 조각을 관절마다 돌려 그리는 도우미. 조각 표 `data/sprite_parts.gd`는 `tools/art/build_sprites.py`가 만들므로 직접 고치지 않는다. 캐릭터 시트의 `.import`는 `svg/scale=2.0`이어야 한다. 물그림자(`Rig.reflection`)와 피격 플래시 재질도 여기 있다.
+- `scripts/background.gd` — 원경 0.2 / 중경 0.5 / 근경 1.0 레이어. 방이 바뀔 때만 `redraw()`하고 평소에는 위치만 옮긴다. `scripts/ambience.gd`(z -7)는 안개·반딧불·꽃잎.
+- `scripts/sound.gd` — autoload `Sound`. `play("이름")` / `hit()` / `music("garden" | "boss" | "")` / `muted`. 표는 `data/sound_data.gd`, 출처는 `assets/audio/CREDITS.md`.
+- `scripts/ui_text.gd` — `draw()`는 Galmuri11 Bold(크기는 12의 배수로 맞춤), `body()`는 긴 문장용 Pretendard. 화면 문구는 한글로 쓴다.
 - `scripts/enemy.gd` — 적 공통(그룹 `enemies`). 몬스터와 더미가 상속해 `_act` / `_die` / `_draw_body`만 채운다. `super_armor`면 플래시만. 상태 idle / hitstun / airborne(띄우기, 추가타 가능) / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 보스도 이 인터페이스를 쓴다.
 - `scripts/monster.gd` — 몬스터 3종 AI·등장·서로 밀어내기(그룹 `monsters`). 수치 `data/monster_data.gd`, 그림 `scripts/monster_art.gd`.
 - `scripts/boss.gd` — 네임드·보스(`monster.gd` 상속). `start_pattern(이름)`으로 slam / charge / chain / flood를 시작하고 장판은 `_zones`로 관리한다. 수치 `data/boss_data.gd`, 그림 `scripts/boss_art.gd`(컷인 `boss_cutin.gd`와 함께 씀). 새 패턴의 예고(`warn`)는 0.8초 이상.
@@ -126,5 +137,5 @@ python3 tools/web_postprocess.py build/web
 - `scripts/fx.gd` — 데미지 숫자·콜아웃·타격 불꽃·폭발·파티클(총량 상한)·화면 흔들림 헬퍼(정적 함수).
 - `data/combat_data.gd` — 전투 수치(콤보 프레임, 사거리, 데미지, 넉백, 히트스톱, 깊이 허용치 등). 수치는 코드에 박지 말고 여기에 둔다. 스킬 수치도 `data/`에 같은 방식으로 둔다.
 - 히트스톱은 공격자·피격자 각자 멈춘다(전역 `Engine.time_scale`을 쓰지 않음. 보스 처치 슬로모션만 예외).
-- 그림은 아직 전부 `_draw()`로 그린 임시 도형이다. 스프라이트로 바꿀 때 03 문서 규격을 따른다.
+- 가산 블렌딩은 `Fx.additive()`, 번지는 빛은 `Fx.dot()`을 쓴다(재질과 텍스처를 함께 써야 그리기가 묶인다).
 - 들여쓰기는 탭, 타입 힌트를 붙인다(`var x: float`, `:=`).

@@ -54,9 +54,10 @@ func _draw() -> void:
 	var c := Vector2(0.0, -HEIGHT)
 	for i in 5:   # 뒤로 늘어지는 불꼬리
 		var k := float(i + 1) / 5.0
-		draw_circle(c + Vector2(-dir * 95.0 * k, sin(_travelled * 0.05 + i) * 7.0), RADIUS * (1.0 - 0.7 * k),
-			Color(1.0, 0.42 + 0.3 * (1.0 - k), 0.21, 0.5 * (1.0 - k) + 0.1))
-	draw_circle(c, RADIUS + 4.0, Color("14121c"))
-	draw_circle(c, RADIUS, Color("FF6B35"))
+		Fx.dot(self, c + Vector2(-dir * 120.0 * k, sin(_travelled * 0.05 + i) * 9.0), RADIUS * (1.9 - 1.1 * k),
+			Color(1.0, 0.55 + 0.35 * (1.0 - k), 0.21, 0.85 * (1.0 - k) + 0.12))
+	Fx.dot(self, c, RADIUS * 2.6, Color(1.0, 0.65, 0.25, 0.7))
+	draw_circle(c, RADIUS + 4.0, Color("14121c"), true, -1.0, true)
+	draw_circle(c, RADIUS, Color("FF8A35"))
 	draw_circle(c, RADIUS * 0.72, Color("FFC53D"))
 	draw_circle(c + Vector2(dir * 6.0, -4.0), RADIUS * 0.4, Color("FFF3B0"))

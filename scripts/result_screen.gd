@@ -1,5 +1,5 @@
 extends Control
-## 던전 클리어 연출: MISSION Clear → 보상 획득 화면(임시 목록). mode: "" / "clear" / "reward"
+## 던전 클리어 연출: 임무 완료 → 보상 획득 화면(임시 목록). mode: "" / "clear" / "reward"
 ## 보상 화면에는 소요 시간과 최대 콤보도 보여 준다. 다시 하기 / 타이틀 버튼은 menu_screen.gd가 그린다.
 
 const Data := preload("res://data/boss_data.gd")
@@ -51,7 +51,7 @@ func _draw_clear() -> void:
 		draw_line(Vector2(960.0 - half, y), Vector2(960.0 + half, y), FRAME, 6.0)
 	var zoom := 1.0 + 1.2 * pow(1.0 - minf(1.0, _t / 0.3), 2.0)
 	draw_set_transform(Vector2(960.0, 510.0), 0.0, Vector2.ONE * zoom)
-	_text("MISSION Clear", Vector2(-900.0, 56.0), 1800.0, 170, Color(GOLD, fade))
+	_text("임무 완료", Vector2(-900.0, 62.0), 1800.0, 192, Color(GOLD, fade))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -63,10 +63,10 @@ func _draw_reward() -> void:
 	draw_rect(panel, FRAME, false, 6.0)
 	if open < 1.0:
 		return
-	_text("REWARDS", Vector2(560.0, 185.0), 800.0, 76, GOLD)
+	_text("획득 보상", Vector2(560.0, 185.0), 800.0, 72, GOLD)
 	draw_line(Vector2(620.0, 215.0), Vector2(1300.0, 215.0), FRAME, 3.0)
-	_draw_stat("TIME", UiText.clock(elapsed), 275.0)
-	_draw_stat("MAX COMBO", str(best_combo), 335.0)
+	_draw_stat("걸린 시간", UiText.clock(elapsed), 275.0)
+	_draw_stat("최대 콤보", str(best_combo), 335.0)
 	for i in Data.REWARDS.size():
 		var k := clampf((_t - 0.4 - i * ROW_DELAY) / 0.2, 0.0, 1.0)
 		if k > 0.0:
@@ -88,8 +88,8 @@ func _draw_row(item: Dictionary, y: float, k: float) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -38), c + Vector2(28, 0), c + Vector2(0, -6)]),
 		Color(1.0, 1.0, 1.0, 0.45 * k))
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(x + 120.0, y + 70.0), item.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color(1.0, 1.0, 1.0, k))
-	draw_string(font, Vector2(x + 440.0, y + 70.0), item.amount, HORIZONTAL_ALIGNMENT_RIGHT, 215.0, 42, Color(GOLD, k))
+	draw_string(font, Vector2(x + 120.0, y + 70.0), item.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color(1.0, 1.0, 1.0, k))
+	draw_string(font, Vector2(x + 440.0, y + 70.0), item.amount, HORIZONTAL_ALIGNMENT_RIGHT, 215.0, 48, Color(GOLD, k))
 
 
 func _text(text: String, at: Vector2, w: float, font_size: int, color: Color) -> void:

@@ -14,6 +14,7 @@ const BINDINGS := {
 	"skill_4": [KEY_4, KEY_KP_4],
 	"awakening": [KEY_R],
 	"pause": [KEY_ESCAPE, KEY_P],
+	"mute": [KEY_M],
 	"toggle_debug": [KEY_F3],
 }
 

@@ -1,7 +1,9 @@
 extends Control
-## 각성기 컷인(오리지널 임시 그림): 비스듬한 띠 안에 사수가 크게 지나가고 포구에 빛이 모인다.
+## 각성기 컷인(오리지널): 비스듬한 띠 안에 사수가 크게 지나가고 포구에 빛이 모인다.
 
 const PlayerBody := preload("res://scripts/player_body.gd")
+
+const Fx := preload("res://scripts/fx.gd")
 
 const TOP := 250.0
 const HEIGHT := 480.0
@@ -50,8 +52,8 @@ func _draw() -> void:
 		draw_line(Vector2(x, y), Vector2(x + 250.0, y - 12.0), Color(0.498, 0.906, 0.863, 0.35), 4.0)
 	draw_line(Vector2(0, SLANT), Vector2(w, 0), Color("7FE7DC"), 8.0)
 	draw_line(Vector2(0, HEIGHT), Vector2(w, HEIGHT - SLANT), Color("7FE7DC"), 8.0)
-	var muzzle := _hero.position + Vector2(116.0, -138.0) * _hero.scale.x
+	var muzzle := _hero.position + Vector2(116.0, -122.0) * _hero.scale.x
 	var charge := k * k * 210.0
-	draw_circle(muzzle, charge, Color(1.0, 0.42, 0.21, 0.35))
-	draw_circle(muzzle, charge * 0.65, Color(1.0, 0.77, 0.24, 0.6))
-	draw_circle(muzzle, charge * 0.35, Color(1.0, 0.95, 0.69, 0.95))
+	Fx.dot(self, muzzle, charge * 2.0, Color(1.0, 0.54, 0.21, 0.6))
+	Fx.dot(self, muzzle, charge * 1.2, Color(1.0, 0.77, 0.24, 0.9))
+	Fx.dot(self, muzzle, charge * 0.7, Color(1.0, 0.97, 0.8, 1.0))

@@ -28,6 +28,7 @@ func show_title() -> void:
 	title_layer.visible = true
 	$TitleBack/Sea.reveal()
 	menu.open("title")
+	Sound.music("garden")
 	fade.color.a = 1.0
 
 
@@ -41,6 +42,7 @@ func start_run() -> void:
 	run.debug_label.visible = _debug_on
 	run.touch.visible = run.touch.visible or menu.touched
 	run.touch.pause_pressed.connect(pause)
+	run.touch.mute_pressed.connect(Sound.toggle_mute)
 	run.rooms.ended.connect(_on_ended)
 	fade.color.a = 1.0
 
@@ -69,7 +71,7 @@ func _on_ended(outcome: String) -> void:
 	run.touch.release_all()
 	run.touch.visible = false
 	if outcome == "gameover":
-		menu.stats = "ROOM %d/%d      TIME %s      MAX COMBO %d" % [run.rooms.index + 1, run.rooms.Data.ROOMS.size(),
+		menu.stats = "방 %d/%d      시간 %s      최대 콤보 %d" % [run.rooms.index + 1, run.rooms.Data.ROOMS.size(),
 			UiText.clock(run.rooms.elapsed), run.combo.best]
 	menu.open(outcome)
 
@@ -82,6 +84,8 @@ func _choose(id: String) -> void:
 			resume()
 		"title":
 			show_title()
+		"mute":
+			Sound.toggle_mute()
 
 
 func _process(delta: float) -> void:

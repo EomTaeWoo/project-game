@@ -12,9 +12,7 @@ var _t := 0.0
 func _ready() -> void:
 	z_as_relative = false
 	z_index = -6
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = mat
+	material = Fx.additive()
 
 
 func _process(delta: float) -> void:

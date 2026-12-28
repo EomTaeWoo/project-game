@@ -10,10 +10,10 @@ static func strike(player: Node2D, enemy: Node2D, dir: int, attack: Dictionary) 
 	var tags: Array = []
 	var mult := 1.0
 	if enemy.is_attacking():
-		tags.append("Counter")
+		tags.append("카운터")
 		mult *= Combat.COUNTER_MULT
 	if signf(player.position.x - enemy.position.x) == -float(enemy.facing):
-		tags.append("Back Attack")
+		tags.append("백어택")
 		mult *= Combat.BACK_ATTACK_MULT
 	var crit := randf() < Combat.CRIT_CHANCE
 	if crit:
@@ -23,6 +23,7 @@ static func strike(player: Node2D, enemy: Node2D, dir: int, attack: Dictionary) 
 	var combo := player.get_tree().get_first_node_in_group("combo_counter")
 	if combo:
 		combo.register_hit()
+	Sound.hit(attack.knockdown, combo.count if combo else 0)
 
 
 ## 바닥 타원(원형 광역) 안의 적을 한 번씩 때린다. 중심에서 바깥쪽으로 밀어낸다. 맞은 수를 돌려준다.

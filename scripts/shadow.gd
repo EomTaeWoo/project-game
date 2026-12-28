@@ -13,5 +13,5 @@ extends Node2D
 func _draw() -> void:
 	var r := radius * height_ratio
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, r.y / r.x))
-	draw_circle(Vector2.ZERO, r.x, color)
+	draw_circle(Vector2.ZERO, r.x, color, true, -1.0, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

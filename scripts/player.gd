@@ -6,6 +6,7 @@ const Room := preload("res://scripts/room_config.gd")
 const Combat := preload("res://data/combat_data.gd")
 const Hit := preload("res://scripts/hit_resolver.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Rig := preload("res://scripts/rig.gd")
 const Skill := preload("res://data/skill_data.gd")
 
 signal died                    # 체력이 다해 쓰러진 뒤 PLAYER_DEATH_TIME이 지났을 때 한 번
@@ -119,6 +120,7 @@ func _start_attack(step: int) -> void:
 	face_input()
 	state = "attack"
 	combo_step = step
+	Sound.play("swing", 1.0 + step * 0.1)
 	attack_time = 0.0
 	_hit_this_swing.clear()
 	body.moving = false
@@ -179,6 +181,7 @@ func take_hit(dir: int, attack: Dictionary) -> bool:
 	hitstop = attack.hitstop
 	invuln = Combat.PLAYER_HIT_INVULN
 	skills.cancel()
+	Sound.play("hurt")
 	combo_step = -1
 	_buffer = 0.0
 	body.moving = false
@@ -239,12 +242,14 @@ func _pose_body() -> void:
 			fall = 1.0
 		"getup":
 			fall = 1.0 - clampf(_state_time / Combat.PLAYER_GETUP_TIME, 0.0, 1.0)
+	body.hurt = is_down() or state == "hitstun"
+	body.fall = fall
 	body.rotation = _fall_dir * fall * PI * 0.5
-	body.position.y = -height
+	body.position.y = -height - fall * 26.0   # 누웠을 때 등이 바닥에 닿게
 	shadow.height_ratio = clampf(1.0 - height / 300.0, 0.4, 1.0)
-	var bright := 6.0 if flash > 0.0 else 1.0
+	body.material = Rig.flash_material() if flash > 0.0 else null
 	var blink := invuln > 0.0 and state == "free" and fmod(invuln, 0.16) < 0.08
-	body.modulate = Color(bright, bright, bright, 0.45 if blink else 1.0)
+	body.modulate = Color(1.0, 1.0, 1.0, 0.45 if blink else 1.0)
 
 
 func _set_facing(f: int) -> void:

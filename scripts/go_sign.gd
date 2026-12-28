@@ -31,7 +31,7 @@ func _draw() -> void:
 		draw_colored_polygon(arrow, GOLD)
 		arrow.append(arrow[0])
 		draw_polyline(arrow, DARK, 10.0)
-		_text("GO", Vector2(-120, 44), 210.0, 130)
+		_text("GO", Vector2(-120, 44), 210.0, 132)
 
 
 func _text(text: String, at: Vector2, w: float, font_size: int) -> void:

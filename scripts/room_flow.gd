@@ -51,6 +51,7 @@ func _exit_tree() -> void:
 ## main.gd가 준비를 마친 뒤 부른다.
 func start() -> void:
 	if enabled:
+		Sound.music("garden")
 		load_room(0)
 		phase = "fight"
 
@@ -80,6 +81,7 @@ func load_room(i: int) -> void:
 			node.queue_free()
 	player.position.x = Data.ENTRY_X
 	player._set_facing(1)
+	background.variant = i
 	background.exit_open = false
 	background.boss_gate = has_boss(i + 1)
 	moon_sea.reset()
@@ -126,6 +128,7 @@ func _physics_process(delta: float) -> void:
 				result.elapsed = elapsed
 				result.best_combo = main.combo.best
 				result.mode = "reward"
+				Sound.music("garden")
 				_freeze_player()
 				ended.emit("result")
 	curtain.visible = _fade > 0.0
@@ -146,6 +149,7 @@ func _update_fight(delta: float) -> void:
 		phase = "cleared"
 		background.exit_open = true
 		go_sign.mode = "go"
+		Sound.play("go")
 		return
 	_delay -= delta
 	if _delay > 0.0:
@@ -183,6 +187,8 @@ func _spawn(kind: String, from: String, at: Vector2) -> Node2D:
 
 func _on_player_died() -> void:
 	phase = "gameover"
+	Sound.music("")
+	Sound.play("gameover")
 	go_sign.mode = ""
 	_freeze_player()
 	ended.emit("gameover")
@@ -198,17 +204,18 @@ func _freeze_player() -> void:
 ## 암전 + 이름 컷인. 보스가 다 나타날 때까지 플레이어는 멈춰 있다.
 func _begin_intro() -> void:
 	phase = "intro"
+	Sound.music("boss")
 	_freeze_player()
 	var entry: Array = Data.ROOMS[index].waves[0][0]
 	_boss = _spawn(entry[0], entry[1], entry[2])
 	_boss.phase_changed.connect(_on_phase_changed)
 	wave = 1
-	_cutin("GUARDIAN OF THE DROWNED GARDEN", BossData.INTRO_TIME, false)
+	_cutin("물에 잠긴 정원의 주인", BossData.INTRO_TIME, false)
 
 
 func _on_phase_changed() -> void:
 	moon_sea.reveal()
-	_cutin("THE TIDE RISES", BossData.TRANSITION_TIME, true)
+	_cutin("달빛 바다가 차오른다", BossData.TRANSITION_TIME, true)
 
 
 func _cutin(caption: String, duration: float, awake: bool) -> void:
@@ -223,6 +230,7 @@ func _cutin(caption: String, duration: float, awake: bool) -> void:
 
 func _begin_finish() -> void:
 	phase = "finish"
+	Sound.music("")
 	_time = 0.0
 	_blasts = 0
 	Engine.time_scale = BossData.FINISH_SLOW
@@ -246,3 +254,4 @@ func _update_finish(real_delta: float) -> void:
 	phase = "clear"
 	_time = 0.0
 	result.mode = "clear"
+	Sound.play("clear")

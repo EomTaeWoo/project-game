@@ -18,6 +18,7 @@ var cooldown := 0.0
 var side := 1                     # 플레이어의 어느 쪽에 설지(1 = 오른쪽)
 var moving := false
 var walk_time := 0.0
+var anim_time := get_instance_id() % 628 * 0.01   # 숨쉬기·망토 흔들림. 몬스터마다 어긋나게 시작한다
 
 var _flanking := false
 var _think := 0.0
@@ -39,6 +40,8 @@ func _ready() -> void:
 	side = _side_now()
 	facing = -side
 	cooldown = randf_range(0.3, 1.0)
+	if spawn_from == "portal":
+		Sound.play("portal")
 
 
 ## 종류별 수치. 네임드·보스(boss.gd)는 다른 표를 쓴다.
@@ -71,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	if is_standing():
 		_separate(delta)
 	walk_time += delta if moving else 0.0
+	anim_time += delta
 	modulate.a = 1.0 - _dying / Data.DEATH_FADE
 	if invuln > 0.0:
 		modulate.a = 0.55
@@ -216,10 +220,12 @@ func _start_windup() -> void:
 func _strike() -> void:
 	match kind:
 		"melee":
+			Sound.play("swing", 0.8)
 			var dx := (player.position.x - position.x) * facing
 			if dx >= -20.0 and dx <= data.reach and Hit.same_line(player, position.y):
 				player.take_hit(facing, data.attack)
 		"ranged":
+			Sound.play("orb")
 			var shot := Projectile.new()
 			shot.player = player
 			shot.dir = facing
@@ -227,6 +233,7 @@ func _strike() -> void:
 			shot.position = position + Vector2(facing * 70.0, 0.0)
 			Fx.add(get_tree(), "effects", shot)
 		"heavy":
+			Sound.play("slam")
 			var center := _zone.position
 			Fx.shake(get_tree(), data.shake)
 			Fx.burst(get_tree(), center, 24, Color("B8C4D6"), 520.0, 26.0, false)
@@ -294,5 +301,5 @@ func _clamp_to_room() -> void:
 	position = Room.clamp_to_floor(position)
 
 
-func _draw_body(offset: Vector2, body_col: Color, line_col: Color, white: bool) -> void:
-	Art.draw(self, offset, body_col, line_col, white)
+func _draw_body(offset: Vector2, _body_col: Color, _line_col: Color, _white: bool) -> void:
+	Art.draw(self, offset)

@@ -8,9 +8,9 @@ const Combat := preload("res://data/combat_data.gd")
 const Icon := preload("res://scripts/skill_icon.gd")
 const UiText := preload("res://scripts/ui_text.gd")
 
-const HP_BAR := Rect2(40.0, 980.0, 480.0, 34.0)
-const MP_BAR := Rect2(40.0, 1019.0, 400.0, 26.0)
-const GAUGE_BAR := Rect2(40.0, 1050.0, 400.0, 20.0)
+const HP_BAR := Rect2(40.0, 976.0, 480.0, 38.0)
+const MP_BAR := Rect2(40.0, 1017.0, 400.0, 27.0)
+const GAUGE_BAR := Rect2(40.0, 1047.0, 400.0, 27.0)
 const HP_COLOR := Color("4FBF67")
 const MP_COLOR := Color("3D7BE0")
 const EMPTY := Color(0.04, 0.05, 0.1, 0.85)
@@ -38,7 +38,7 @@ func read() -> Dictionary:
 		"mp": skills.mp, "mp_text": "%d / %d" % [skills.mp, Data.MP_MAX],   # 내림: 보이는 만큼은 꼭 쓸 수 있다
 		"gauge": skills.gauge, "gauge_text": "%d%%" % (skills.gauge * 100.0 / Data.GAUGE_MAX),
 		"cooldowns": skills.cooldowns.duplicate(), "cooldown_texts": [], "ready": [],
-		"room_text": "ROOM %d/%d    %s" % [rooms.index + 1, rooms.Data.ROOMS.size(), UiText.clock(rooms.elapsed)] \
+		"room_text": "방 %d/%d    %s" % [rooms.index + 1, rooms.Data.ROOMS.size(), UiText.clock(rooms.elapsed)] \
 			if rooms.enabled else "",
 	}
 	for i in Data.SKILLS.size():
@@ -50,11 +50,11 @@ func read() -> Dictionary:
 func _draw() -> void:
 	if shown.is_empty():
 		return
-	_bar(HP_BAR, float(shown.hp) / Combat.PLAYER_HP, HP_COLOR, "HP", shown.hp_text, 28)
-	_bar(MP_BAR, shown.mp / Data.MP_MAX, MP_COLOR, "MP", shown.mp_text, 23)
+	_bar(HP_BAR, float(shown.hp) / Combat.PLAYER_HP, HP_COLOR, "체력", shown.hp_text, 36)
+	_bar(MP_BAR, shown.mp / Data.MP_MAX, MP_COLOR, "마나", shown.mp_text, 24)
 	var full: bool = shown.gauge >= Data.GAUGE_MAX
-	_bar(GAUGE_BAR, shown.gauge / Data.GAUGE_MAX, Icon.GOLD, "AWAKEN", "READY" if full else shown.gauge_text, 18)
-	UiText.draw(self, shown.room_text, Vector2(1380.0, 141.0), 500.0, 28, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+	_bar(GAUGE_BAR, shown.gauge / Data.GAUGE_MAX, Icon.GOLD, "각성", "R 준비 완료" if full else shown.gauge_text, 24)
+	UiText.draw(self, shown.room_text, Vector2(1380.0, 141.0), 500.0, 24, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
 	if not touch.visible:
 		for i in Data.SKILLS.size():
 			_icon(i, icon_center(i))

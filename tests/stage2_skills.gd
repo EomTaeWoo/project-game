@@ -193,7 +193,7 @@ func crescent() -> void:
 	far.facing = -1
 	check("CRESCENT 같은 라인 관통, 각 1타", combo.count == 2 and far.hp < 400 and mid.hp < 400, "%d타" % (combo.count))
 	check("CRESCENT 깊이 60 어긋난 적은 안 맞음", near.hp == 400)
-	check("스킬에도 Counter / Back Attack 적용", tags.has("Counter") and tags.has("Back Attack"))
+	check("스킬에도 Counter / Back Attack 적용", tags.has("카운터") and tags.has("백어택"))
 	await reset()
 	far.position = Vector2(930, 780)
 	await tap("skill_4")

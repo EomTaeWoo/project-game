@@ -30,7 +30,7 @@ func set_room_width(w: float) -> void:
 	camera.limit_right = int(w)
 	camera.position = camera_target()
 	camera.reset_smoothing()
-	$Background.queue_redraw()
+	$Background.redraw()
 	$ScreenDim.queue_redraw()
 
 
@@ -48,7 +48,7 @@ func add_shake(amplitude: float) -> void:
 
 func _process(_delta: float) -> void:
 	if debug_label.visible:
-		debug_label.text = "FPS %d\nPlayer (%.0f, %.0f)\nCamera X %.0f\n[F3] toggle debug" % [
+		debug_label.text = "FPS %d\n플레이어 (%.0f, %.0f)\n카메라 X %.0f\n[F3] 디버그 끄기" % [
 			Engine.get_frames_per_second(), player.position.x, player.position.y,
 			camera.get_screen_center_position().x]
 
