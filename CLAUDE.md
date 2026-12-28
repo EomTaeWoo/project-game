@@ -31,3 +31,74 @@
 - `assets/sprites/`, `assets/vfx/`, `assets/audio/` — 리소스 (출처 기록 포함)
 - `data/` — 몬스터/스킬 수치 데이터
 - `docs/` — 분석·계획·가이드 문서
+
+## 진행 상황 (2026-12-28 기준)
+
+| 단계 | 이슈 | 상태 |
+|---|---|---|
+| 0 프로젝트 뼈대(벨트 이동·Y정렬·카메라·디버그·터치 패드·웹 빌드) | #1 | PR #2 머지 완료 |
+| 1 전투 코어(3연타·피격·데미지 숫자·콤보·Counter/Back Attack·터치 ATK) | #3 | PR #4 리뷰 대기 |
+| 2 스킬과 이펙트 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
+
+단계 3 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
+
+## 작업 방식
+
+- 이슈 하나 = 브랜치 하나 = PR 하나. 브랜치 이름은 `feature/stage<N>-<짧은-이름>` (예: `feature/stage2-skills`).
+- main에 직접 푸시하지 않는다. PR은 사용자가 열어 달라고 할 때 연다. 머지는 항상 사용자가 한다.
+- 커밋 메시지는 한국어로, 첫 줄에 `단계 N: 요약 (#이슈)` 형식.
+- 이슈의 완료 기준마다 `tests/`에 헤드리스 확인 스크립트를 만들거나 늘리고, 결과를 PR 설명에 적는다.
+- 화면에 보이는 변경은 스크린샷으로도 확인한다(아래 명령).
+- 웹 빌드는 단계가 끝날 때마다 다시 만들어 폰에서 확인할 수 있게 한다.
+
+## 확정된 키 배치
+
+| 동작 | 키보드 | 터치 | 단계 |
+|---|---|---|---|
+| 이동 | 방향키 / WASD | 화면 왼쪽 절반 가상 패드 | 0 |
+| 기본 공격 | Z / J (누르고 있으면 연타) | 오른쪽 아래 ATK 버튼 | 1 |
+| 스킬 1~4 | 숫자 1~4 | ATK 주변 버튼(단계 2에서 배치) | 2 |
+| 각성기 | R | 별도 버튼 | 2 |
+| 점프 / 대시 | Space / Shift | 미정 | 이후 |
+| 디버그 표시 | F3 | 오른쪽 위 DEBUG 버튼 | 0 |
+
+입력 액션은 `scripts/game_input.gd`(autoload `GameInput`)에서 코드로 등록한다. `project.godot`의 InputMap은 쓰지 않는다.
+
+## 실행 · 테스트 · 빌드 (Godot 4.3 표준판)
+
+`godot`은 Godot 4.3 실행 파일 경로로 바꿔 쓴다.
+
+```sh
+# 게임 실행
+godot --path . scenes/main.tscn
+
+# 헤드리스 확인 스크립트 (값을 출력하고 스스로 종료)
+godot --headless --path . res://tests/stage0_move.tscn     # 이동·경계·카메라·Y정렬
+godot --headless --path . res://tests/stage0_touch.tscn    # 터치 패드·DEBUG 버튼
+godot --headless --path . res://tests/stage1_combat.tscn   # 3연타 다운·기상·콤보 리셋·깊이 판정·Back/Counter·터치 ATK
+godot --headless --path . res://tests/stage1_tap.tscn      # 한 번 탭 = 한 번 타격
+
+# 스크린샷 (리눅스는 xvfb 필요, /tmp/st1_*.png로 저장)
+xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage1_screenshots.tscn
+
+# 웹 빌드 (nothreads 템플릿, export_presets.cfg의 "Web" 프리셋)
+godot --headless --path . --export-release "Web" build/web/index.html
+python3 tools/web_postprocess.py build/web
+```
+
+- `tests/`는 웹 빌드에서 빠진다(`exclude_filter="tests/*"`).
+- 테스트는 현재 PASS/FAIL 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
+- 웹 빌드는 wasm(35MB)을 gzip으로 줄이고 페이지가 `DecompressionStream`으로 풀어 쓴다. 정적 호스팅 아무 곳에나 `build/web`을 올리면 된다.
+
+## 코드 구조와 관례
+
+- `scenes/main.tscn` — 루트. `World`(Y-sort: 플레이어·더미), `Effects`(z 10), `DamageNumbers`(z 20), `Camera2D`, `HUD`(CanvasLayer 4, 콤보 카운터), `TouchControls`(CanvasLayer 5), `DebugLayer`(CanvasLayer 10).
+- z_index: 배경 -10, 그림자 -1, 캐릭터 0, 이펙트 10, 데미지 숫자 20. 장판이 생기면 그림자보다 아래(-5 부근).
+- `scripts/player.gd` — 상태 `free` / `attack`. 공격 입력은 직접 엣지 검출 + 0.2초 버퍼(`is_action_just_pressed`는 터치에서 두 번 잡혀서 쓰지 않음). 판정은 `_resolve_hits()`.
+- `scripts/player_body.gd` — 플레이어 그리기(임시 도형). `attack_step`, `attack_time`으로 모션을 그린다.
+- `scripts/dummy.gd` — 그룹 `enemies`. 상태 idle / hitstun / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 몬스터 AI(단계 3)는 이 인터페이스를 유지한다.
+- `scripts/fx.gd` — 데미지 숫자·콜아웃·타격 불꽃 생성 헬퍼(정적 함수).
+- `data/combat_data.gd` — 전투 수치(콤보 프레임, 사거리, 데미지, 넉백, 히트스톱, 깊이 허용치 등). 수치는 코드에 박지 말고 여기에 둔다. 스킬 수치도 `data/`에 같은 방식으로 둔다.
+- 히트스톱은 공격자·피격자 각자 멈춘다(전역 `Engine.time_scale`을 쓰지 않음).
+- 그림은 아직 전부 `_draw()`로 그린 임시 도형이다. 스프라이트로 바꿀 때 03 문서 규격을 따른다.
+- 들여쓰기는 탭, 타입 힌트를 붙인다(`var x: float`, `:=`).
