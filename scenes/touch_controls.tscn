@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_touch"]
 [ext_resource type="Script" path="res://scripts/touch_pad.gd" id="2_pad"]
+[ext_resource type="Script" path="res://scripts/touch_button.gd" id="3_button"]
 
 [node name="TouchControls" type="CanvasLayer"]
 layer = 5
@@ -10,6 +11,10 @@ script = ExtResource("1_touch")
 [node name="Pad" type="Node2D" parent="."]
 position = Vector2(300, 820)
 script = ExtResource("2_pad")
+
+[node name="AttackButton" type="Node2D" parent="."]
+position = Vector2(1680, 850)
+script = ExtResource("3_button")
 
 [node name="DebugButton" type="Button" parent="."]
 anchors_preset = 1

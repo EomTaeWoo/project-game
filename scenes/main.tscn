@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="2_bg"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/dummy.tscn" id="4_dummy"]
 [ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="5_touch"]
+[ext_resource type="Script" path="res://scripts/combo_counter.gd" id="6_combo"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -25,9 +26,16 @@ position = Vector2(1000, 650)
 [node name="DummyMid" parent="World" instance=ExtResource("4_dummy")]
 position = Vector2(1500, 790)
 fill = Color(0.42, 0.2, 0.51, 1)
+attacks = true
 
 [node name="DummyNear" parent="World" instance=ExtResource("4_dummy")]
 position = Vector2(2600, 930)
+
+[node name="Effects" type="Node2D" parent="." groups=["effects"]]
+z_index = 10
+
+[node name="DamageNumbers" type="Node2D" parent="." groups=["damage_numbers"]]
+z_index = 20
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(960, 540)
@@ -48,5 +56,49 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 28
 text = "FPS"
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="ComboCounter" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 130.0
+offset_right = -40.0
+offset_bottom = 300.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("6_combo")
+
+[node name="Number" type="Label" parent="HUD/ComboCounter"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 110
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Caption" type="Label" parent="HUD/ComboCounter"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+theme_override_colors/font_color = Color(1, 0.773, 0.239, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+text = "COMBO"
+horizontal_alignment = 2
 
 [node name="TouchControls" parent="." instance=ExtResource("5_touch")]
