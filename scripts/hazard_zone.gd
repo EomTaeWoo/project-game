@@ -100,8 +100,8 @@ func _draw_flood(pulse: float) -> void:
 	draw_colored_polygon(inner.slice(0, SEGMENTS), Color(SAFE, 0.22 + 0.12 * pulse))
 	draw_polyline(inner, SAFE, 8.0)
 	var font := ThemeDB.fallback_font
-	draw_string_outline(font, Vector2(-100.0, 16.0), "SAFE", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 46, 10, Color.BLACK)
-	draw_string(font, Vector2(-100.0, 16.0), "SAFE", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 46, SAFE)
+	draw_string_outline(font, Vector2(-100.0, 16.0), "안전", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 48, 10, Color.BLACK)
+	draw_string(font, Vector2(-100.0, 16.0), "안전", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 48, SAFE)
 
 
 ## 타원 위의 점을 같은 방향으로 늘려 감싸는 네모 위로 옮긴다.

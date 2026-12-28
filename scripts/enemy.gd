@@ -6,6 +6,7 @@ extends Node2D
 const Room := preload("res://scripts/room_config.gd")
 const Combat := preload("res://data/combat_data.gd")
 const Fx := preload("res://scripts/fx.gd")
+const Rig := preload("res://scripts/rig.gd")
 
 const OUTLINE := Color("14121c")
 
@@ -92,6 +93,7 @@ func take_hit(damage: int, dir: int, attack: Dictionary, crit: bool, tags: Array
 func _physics_process(delta: float) -> void:
 	if flash > 0.0:
 		flash -= delta
+	material = Rig.flash_material() if flash > 0.0 else null
 	_stack_time += delta
 	for tag in _callout_time:
 		_callout_time[tag] += delta

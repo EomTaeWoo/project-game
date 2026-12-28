@@ -5,6 +5,7 @@
   페이지에서 fetch를 감싸 받은 뒤 브라우저의 DecompressionStream으로 풀어 Godot에 넘긴다.
   (호스팅이 Content-Encoding으로 이미 풀어서 보내도 동작하도록 첫 바이트로 판별한다.)
 - user:// 영구 저장(IndexedDB)을 끈다. 샌드박스 iframe 등 저장소가 막힌 곳에서도 시작되게.
+- 글꼴 라이선스 파일을 함께 넣는다.
 - 세로 화면일 때 "가로로 돌려 주세요" 안내를 띄운다.
 
 사용법: godot --headless --export-release "Web" build/web/index.html
@@ -12,6 +13,7 @@
 """
 import gzip
 import pathlib
+import shutil
 import sys
 
 SHIM = """<script>
@@ -70,11 +72,14 @@ def main(out_dir: str) -> None:
     text = text.replace(
         "<title>project-game</title>",
         "<title>project-game 웹 빌드</title>\n\t\t<meta name=\"claude:search\" content=\"Godot 4로 만든 오리지널 벨트스크롤 액션 토이 프로젝트의 웹 빌드. "
-        "임시 배경 위에서 캐릭터를 좌우와 깊이 방향으로 움직이고, 폰에서는 화면 왼쪽을 끌어 가상 패드로 이동한다. "
+        "달빛 정원에서 캐릭터를 좌우와 깊이 방향으로 움직이고, 폰에서는 화면 왼쪽을 끌어 가상 패드로 이동한다. "
         "횡스크롤 액션 게임 프로토타입.\">",
         1,
     )
     html.write_text(text, encoding="utf-8")
+    # 글꼴 라이선스(OFL)는 글꼴이 들어간 배포본에 함께 넣어야 한다
+    for lic in (pathlib.Path(__file__).resolve().parents[1] / "assets" / "fonts").glob("*-LICENSE.txt"):
+        shutil.copy(lic, out / lic.name)
 
 
 if __name__ == "__main__":

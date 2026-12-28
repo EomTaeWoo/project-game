@@ -50,8 +50,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(-16.0, -48.0, SIZE.x + 32.0, SIZE.y + 60.0), PANEL)
-	draw_string_outline(font, Vector2(0.0, -12.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 8, Color.BLACK)
-	draw_string(font, Vector2(0.0, -12.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
+	draw_string_outline(font, Vector2(0.0, -12.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 8, Color.BLACK)
+	draw_string(font, Vector2(0.0, -12.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color.WHITE)
 	var text := "%d%%" % percent()
 	draw_string_outline(font, Vector2(SIZE.x - 200.0, -10.0), text, HORIZONTAL_ALIGNMENT_RIGHT, 200.0, 36, 8, Color.BLACK)
 	draw_string(font, Vector2(SIZE.x - 200.0, -10.0), text, HORIZONTAL_ALIGNMENT_RIGHT, 200.0, 36, Color("FFD60A"))

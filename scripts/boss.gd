@@ -32,6 +32,7 @@ func _load_data() -> Dictionary:
 func _ready() -> void:
 	super()
 	get_tree().call_group("boss_bar", "track", self)
+	Sound.play("roar", 1.0 if kind == "boss" else 1.3)
 
 
 func can_be_hit(hits_down := false) -> bool:
@@ -179,6 +180,7 @@ func _update_windup(delta: float) -> void:
 	while not _zones.is_empty() and _zones[0].time >= _params.warn:   # 먼저 깐 장판부터 차례로 터진다
 		if pattern == "charge":
 			_begin_strike(_params)
+			Sound.play("dash")
 			_dash_left = absf(_zones[0].node.length)
 			_dash_hit = false
 			return
@@ -203,6 +205,7 @@ func _leap(k: float) -> void:
 # --- 타격 ---
 
 func _blast(zone: Node2D) -> void:
+	Sound.play("slam" if pattern == "slam" else "tide")
 	Fx.shake(get_tree(), _params.shake)
 	if zone.contains(player.position):
 		var away := signf(player.position.x - (position.x if pattern == "flood" else zone.position.x))
@@ -252,6 +255,7 @@ func _update_strike(delta: float) -> void:
 # --- 2단계 전환 ---
 
 func _begin_transition() -> void:
+	Sound.play("roar")
 	phase = 1
 	state = "transition"
 	state_time = 0.0
@@ -296,5 +300,5 @@ func _is_planted() -> bool:
 	return true
 
 
-func _draw_body(offset: Vector2, body_col: Color, line_col: Color, white: bool) -> void:
-	BossArt.draw(self, offset, body_col, line_col, white)
+func _draw_body(offset: Vector2, _body_col: Color, _line_col: Color, _white: bool) -> void:
+	BossArt.draw(self, offset)

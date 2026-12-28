@@ -66,7 +66,7 @@ func _physics_process(_d: float) -> void:
 	if f == 403:
 		Input.action_release("attack")
 	if f == 412:
-		print("BACK: callouts=", numbers().filter(func(t): return t == "Back Attack" or t == "Counter"))
+		print("BACK: callouts=", numbers().filter(func(t): return t == "백어택" or t == "카운터"))
 	# 4) Counter: DummyMid가 windup일 때 앞에서 때림
 	if f > 450 and f < 900 and mid.state == "windup" and not log.has("ctr"):
 		log["ctr"] = f
@@ -75,7 +75,7 @@ func _physics_process(_d: float) -> void:
 	if log.has("ctr") and f == log.ctr + 3:
 		Input.action_release("attack")
 	if log.has("ctr") and f == log.ctr + 12:
-		print("COUNTER: mid.state=", mid.state, " callouts=", numbers().filter(func(t): return t == "Back Attack" or t == "Counter"))
+		print("COUNTER: mid.state=", mid.state, " callouts=", numbers().filter(func(t): return t == "백어택" or t == "카운터"))
 	# 5) 터치 공격 버튼
 	if f == 950:
 		p.position = Vector2(near.position.x - 130, near.position.y); p._set_facing(1)

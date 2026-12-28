@@ -21,15 +21,15 @@ const CLEAR_TIME := 2.8            # MISSION Clear를 보여 주는 시간. 이�
 
 ## 보상 화면의 임시 목록(실제 아이템 시스템은 없다)
 const REWARDS := [
-	{"name": "MOON SHARD", "amount": "x3", "color": Color("7FE7DC")},
-	{"name": "TIDE CORE", "amount": "x1", "color": Color("C58CFF")},
-	{"name": "GOLD", "amount": "1,200", "color": Color("FFC53D")},
+	{"name": "달 조각", "amount": "x3", "color": Color("7FE7DC")},
+	{"name": "물결의 핵", "amount": "x1", "color": Color("C58CFF")},
+	{"name": "금화", "amount": "1,200", "color": Color("FFC53D")},
 ]
 
 const KINDS := {
 	# 네임드: 방 3의 마지막 무리. 돌진 + 잡몹 소환 1회
 	"named": {
-		"title": "BRIAR WARDEN", "bar": Color("9B59B6"),
+		"title": "가시덤불 파수꾼", "bar": Color("9B59B6"),
 		"size": Vector2(170.0, 250.0), "fill": Color("4F6B58"), "shadow": Vector2(105.0, 28.0),
 		"hp": 1000, "super_armor": true, "spawn_time": 1.0, "stand": 330.0,
 		"summon": {"at": 0.6, "windup": 0.8, "wave": [
@@ -42,7 +42,7 @@ const KINDS := {
 		]},
 	# 보스: 1단계 패턴 3개, 체력 50% 이하에서 2단계(강화 + 광역 장판)
 	"boss": {
-		"title": "MOONTIDE REGENT", "bar": Color("2EC4B6"),
+		"title": "달물결 섭정", "bar": Color("2EC4B6"),
 		"size": Vector2(220.0, 340.0), "fill": Color("34508A"), "shadow": Vector2(140.0, 36.0),
 		"hp": 2800, "super_armor": true, "spawn_time": INTRO_TIME, "stand": 240.0,
 		"phase2_at": 0.5,

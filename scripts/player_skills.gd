@@ -52,11 +52,11 @@ func add_gauge(amount: float) -> void:
 func block_reason(i: int) -> String:
 	var s: Dictionary = Data.SKILLS[i]
 	if cooldowns[i] > 0.0:
-		return "COOLDOWN"
+		return "재사용 대기"
 	if s.needs_gauge and gauge < Data.GAUGE_MAX:
-		return "GAUGE"
+		return "각성 게이지 부족"
 	if mp < s.mp:
-		return "NO MP"
+		return "마나 부족"
 	return ""
 
 
@@ -80,6 +80,8 @@ func try_start() -> bool:
 
 ## 맞아서 끊긴 스킬. 이미 낸 마나와 쿨타임은 돌려주지 않는다.
 func cancel() -> void:
+	if current == Data.FLAME:
+		Sound.stop("flame")
 	current = -1
 	_buffer = 0.0
 
@@ -116,15 +118,19 @@ func _fire(s: Dictionary) -> void:
 	var pos := player.position
 	match current:
 		Data.FLAME:
+			Sound.play("flame")
 			var flame := FlameFx.new()
 			flame.player = player
 			flame.reach = s.reach
 			Fx.add(tree, "effects", flame)
 		Data.SHELL:
+			Sound.play("launch")
 			_launch(Shell.new(), s)
 		Data.CRESCENT:
+			Sound.play("crescent")
 			_launch(Crescent.new(), s)
 		Data.SHOCK:
+			Sound.play("shock")
 			Fx.shock(tree, pos, s.radius)
 			Fx.shake(tree, s.shake)
 			if Hit.strike_area(player, pos, s.radius, s.hit) > 0:
@@ -155,6 +161,7 @@ func _flame_ticks(s: Dictionary) -> void:
 
 
 func _begin_cutscene(s: Dictionary) -> void:
+	Sound.play("charge")
 	var dim := get_tree().get_first_node_in_group("screen_dim")
 	if dim:
 		dim.play(s.startup + s.hit.hitstop + Data.DIM_HOLD_AFTER)
@@ -166,6 +173,7 @@ func _begin_cutscene(s: Dictionary) -> void:
 
 
 func _awakening_blast(s: Dictionary) -> void:
+	Sound.play("awaken")
 	var center := Vector2(_screen_center_x(), player.position.y)
 	Fx.explosion(get_tree(), center + Vector2(0.0, -120.0), 900.0, 60)
 	for side in [-1.0, 1.0]:

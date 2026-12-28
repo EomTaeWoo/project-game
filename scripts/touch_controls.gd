@@ -6,6 +6,7 @@ extends CanvasLayer
 ## 터치 화면이 있는 기기에서만 보이고, 키보드 조작과 함께 쓸 수 있다.
 
 signal pause_pressed
+signal mute_pressed
 
 const RADIUS := 130.0       # 패드 반경(뷰포트 픽셀, 1920x1080 기준)
 const DEADZONE := 0.2
@@ -17,6 +18,7 @@ const SKILL_CENTERS: Array[Vector2] = [Vector2(1444, 892), Vector2(1470, 734), V
 	Vector2(1750, 620), Vector2(1820, 455)]   # 1·2·3·4, 각성기
 const PAUSE_CENTER := Vector2(1650.0, 64.0)
 const PAUSE_RADIUS := 44.0
+const MUTE_CENTER := Vector2(1540.0, 64.0)
 const TOUCH_SLOP := 1.25    # 그림보다 조금 넓게 눌러도 인식
 
 const Data := preload("res://data/skill_data.gd")
@@ -53,6 +55,11 @@ func _ready() -> void:
 	pause.radius = PAUSE_RADIUS
 	pause.label = "II"
 	add_child(pause)
+	var mute := TouchButton.new()
+	mute.position = MUTE_CENTER
+	mute.radius = PAUSE_RADIUS
+	mute.speaker = true
+	add_child(mute)
 	_update_pad()
 
 
@@ -62,6 +69,10 @@ func _input(event: InputEvent) -> void:
 		if event.pressed and event.position.distance_to(PAUSE_CENTER) <= PAUSE_RADIUS * TOUCH_SLOP:
 			get_viewport().set_input_as_handled()
 			pause_pressed.emit()
+			return
+		if event.pressed and event.position.distance_to(MUTE_CENTER) <= PAUSE_RADIUS * TOUCH_SLOP:
+			get_viewport().set_input_as_handled()
+			mute_pressed.emit()
 			return
 		var action := _button_at(event.position) if event.pressed else ""
 		if action != "":

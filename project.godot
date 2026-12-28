@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 
 GameInput="*res://scripts/game_input.gd"
+Sound="*res://scripts/sound.gd"
 
 [display]
 
@@ -28,6 +29,17 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/Galmuri11-Bold.ttf"
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true
+}
+
 [input_devices]
 
 pointing/emulate_mouse_from_touch=true
@@ -36,4 +48,4 @@ pointing/emulate_mouse_from_touch=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=1
+textures/canvas_textures/default_texture_filter=2
