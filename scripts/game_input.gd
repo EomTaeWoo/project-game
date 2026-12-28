@@ -13,6 +13,7 @@ const BINDINGS := {
 	"skill_3": [KEY_3, KEY_KP_3],
 	"skill_4": [KEY_4, KEY_KP_4],
 	"awakening": [KEY_R],
+	"pause": [KEY_ESCAPE, KEY_P],
 	"toggle_debug": [KEY_F3],
 }
 

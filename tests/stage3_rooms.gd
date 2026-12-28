@@ -42,7 +42,7 @@ func _ready() -> void:
 			p.position.x = RData.ENTRY_X
 		var f := 0
 		var hurt := 0
-		var revived := 0
+		var refills := 0
 		var last_hp: int = p.hp
 		var kinds := {}
 		while rooms.phase == "fight" and f < 60 * 180:
@@ -51,10 +51,10 @@ func _ready() -> void:
 			await frames(1)
 			for m in get_tree().get_nodes_in_group("monsters"): kinds[m.kind] = true
 			if p.hp < last_hp: hurt += last_hp - p.hp
-			if p.hp > last_hp: revived += 1
+			if bot.top_up(): refills += 1
 			last_hp = p.hp
 		bot.release()
-		check("방 %d 클리어" % (i + 1), rooms.phase == "cleared", "%.0fs, 받은 피해 %d, 부활 %d, 종류 %s" % [f / 60.0, hurt, revived, kinds.keys()])
+		check("방 %d 클리어" % (i + 1), rooms.phase == "cleared", "%.0fs, 받은 피해 %d, 체력 보충 %d, 종류 %s" % [f / 60.0, hurt, refills, kinds.keys()])
 		check("방 %d 안내 표시" % (i + 1), go.visible and go.mode == "go", go.mode)
 		while p.state != "free": await frames(1)
 		Input.action_press("move_right")

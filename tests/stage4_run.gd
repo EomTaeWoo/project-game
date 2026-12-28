@@ -28,7 +28,7 @@ func run(s: int) -> void:
 	rooms.phase = "entering"
 	var f := 0
 	var hurt := 0
-	var revived := 0
+	var refills := 0
 	var last_hp: int = p.hp
 	var seen := []
 	var patterns := {}
@@ -44,10 +44,10 @@ func run(s: int) -> void:
 			bot.release()
 		await get_tree().physics_frame
 		if p.hp < last_hp: hurt += last_hp - p.hp
-		if p.hp > last_hp: revived += 1
+		if bot.top_up(): refills += 1
 		last_hp = p.hp
 	bot.release()
 	check("봇이 보스를 잡고 보상 화면까지 (시드 %d)" % s, rooms.phase == "reward" and seen == ["entering", "intro", "fight", "finish", "clear"],
-		"%.0fs, 받은 피해 %d, 부활 %d, 본 패턴 %s" % [f / 60.0, hurt, revived, patterns.keys()])
+		"%.0fs, 받은 피해 %d, 체력 보충 %d, 본 패턴 %s" % [f / 60.0, hurt, refills, patterns.keys()])
 	main.free()
 	await get_tree().physics_frame

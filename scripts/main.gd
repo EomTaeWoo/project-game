@@ -10,6 +10,9 @@ var _shake_from := 0.0   # 감쇠를 시작한 진폭
 @onready var player: Node2D = $World/Player
 @onready var camera: Camera2D = $Camera2D
 @onready var debug_label: Label = $DebugLayer/DebugLabel
+@onready var rooms: Node = $Rooms
+@onready var touch: CanvasLayer = $TouchControls
+@onready var combo: Control = $HUD/ComboCounter
 
 
 func _ready() -> void:
@@ -18,7 +21,7 @@ func _ready() -> void:
 	camera.limit_top = 0
 	camera.limit_bottom = int(Room.VIEW_SIZE.y)
 	set_room_width(Room.DEFAULT_WIDTH)
-	$Rooms.start()
+	rooms.start()
 
 
 ## 방 폭을 바꾸고 카메라 경계·배경·암전 크기를 맞춘다. 카메라는 새 위치로 바로 옮긴다.

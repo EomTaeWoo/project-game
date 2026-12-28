@@ -1,0 +1,36 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/moon_sea.gd" id="2_sea"]
+[ext_resource type="Script" path="res://scripts/menu_screen.gd" id="3_menu"]
+
+[node name="Game" type="Node"]
+process_mode = 3
+script = ExtResource("1_game")
+
+[node name="TitleBack" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Sea" type="Node2D" parent="TitleBack"]
+script = ExtResource("2_sea")
+
+[node name="Run" type="Node" parent="."]
+process_mode = 1
+
+[node name="Menu" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="MenuScreen" type="Control" parent="Menu"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_menu")
+
+[node name="Fade" type="ColorRect" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.08, 1)

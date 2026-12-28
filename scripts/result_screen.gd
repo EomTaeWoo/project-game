@@ -1,12 +1,16 @@
 extends Control
 ## 던전 클리어 연출: MISSION Clear → 보상 획득 화면(임시 목록). mode: "" / "clear" / "reward"
-## 타이틀로 돌아가거나 다시 시작하는 흐름은 단계 5에서 붙인다.
+## 보상 화면에는 소요 시간과 최대 콤보도 보여 준다. 다시 하기 / 타이틀 버튼은 menu_screen.gd가 그린다.
 
 const Data := preload("res://data/boss_data.gd")
+const UiText := preload("res://scripts/ui_text.gd")
 const GOLD := Color("FFC53D")
 const FRAME := Color("C9A227")
 const DARK := Color("14121c")
 const ROW_DELAY := 0.35      # 보상이 하나씩 나타나는 간격
+
+var elapsed := 0.0
+var best_combo := 0
 
 var mode := "":
 	set(value):
@@ -14,6 +18,11 @@ var mode := "":
 		visible = mode != ""
 		_t = 0.0
 var _t := 0.0
+
+
+## 보상이 다 나오는 시각. 이때부터 메뉴 버튼이 뜬다.
+static func rows_done() -> float:
+	return 0.6 + Data.REWARDS.size() * ROW_DELAY
 
 
 func _ready() -> void:
@@ -49,19 +58,24 @@ func _draw_clear() -> void:
 func _draw_reward() -> void:
 	var open := 1.0 - pow(1.0 - minf(1.0, _t / 0.3), 3.0)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(1920.0, 1080.0)), Color(0.0, 0.0, 0.02, 0.6 * open))
-	var panel := Rect2(560.0, 540.0 - 340.0 * open, 800.0, 680.0 * open)
+	var panel := Rect2(500.0, 540.0 - 450.0 * open, 920.0, 900.0 * open)
 	draw_rect(panel, Color(0.04, 0.05, 0.1, 0.92))
 	draw_rect(panel, FRAME, false, 6.0)
 	if open < 1.0:
 		return
-	_text("REWARDS", Vector2(560.0, 300.0), 800.0, 76, GOLD)
-	draw_line(Vector2(620.0, 330.0), Vector2(1300.0, 330.0), FRAME, 3.0)
+	_text("REWARDS", Vector2(560.0, 185.0), 800.0, 76, GOLD)
+	draw_line(Vector2(620.0, 215.0), Vector2(1300.0, 215.0), FRAME, 3.0)
+	_draw_stat("TIME", UiText.clock(elapsed), 275.0)
+	_draw_stat("MAX COMBO", str(best_combo), 335.0)
 	for i in Data.REWARDS.size():
 		var k := clampf((_t - 0.4 - i * ROW_DELAY) / 0.2, 0.0, 1.0)
 		if k > 0.0:
-			_draw_row(Data.REWARDS[i], 360.0 + i * 130.0, k)
-	if _t > 0.6 + Data.REWARDS.size() * ROW_DELAY:
-		_text("THANKS FOR PLAYING", Vector2(560.0, 825.0), 800.0, 34, Color("B8C4D6"))
+			_draw_row(Data.REWARDS[i], 375.0 + i * 130.0, k)
+
+
+func _draw_stat(label: String, value: String, y: float) -> void:
+	UiText.draw(self, label, Vector2(640.0, y), 640.0, 44, Color("B8C4D6"), HORIZONTAL_ALIGNMENT_LEFT)
+	UiText.draw(self, value, Vector2(640.0, y), 640.0, 44, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_row(item: Dictionary, y: float, k: float) -> void:

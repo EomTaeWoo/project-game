@@ -1,7 +1,8 @@
 extends Node
 ## 방 진행: 무리(wave) 등장 → 전멸 → GO → 오른쪽 끝으로 이동 → 다음 방. 구성은 data/room_data.gd.
 ## 보스방: 등장 컷인(intro) → fight → 처치 연출(finish, 느린 화면) → MISSION Clear(clear) → 보상 화면(reward).
-## phase: off(훈련장) / fight / cleared / leaving(암전) / entering(밝아짐) / intro / finish / clear / reward
+## 플레이어의 체력이 다하면 어느 때든 gameover. 게임오버와 보상 화면이 뜰 때 ended를 보내고, 다음 판은 game.gd가 연다.
+## phase: off(훈련장) / fight / cleared / leaving(암전) / entering(밝아짐) / intro / finish / clear / reward / gameover
 
 const Data := preload("res://data/room_data.gd")
 const Room := preload("res://scripts/room_config.gd")
@@ -12,10 +13,13 @@ const BossCutin := preload("res://scripts/boss_cutin.gd")
 const Skill := preload("res://data/skill_data.gd")
 const Fx := preload("res://scripts/fx.gd")
 
+signal ended(outcome: String)   # "gameover" / "result"
+
 @export var enabled := true
 
 var index := 0
 var phase := "off"
+var elapsed := 0.0      # 플레이 시간(초). 보스를 잡거나 쓰러지면 멈춘다
 var wave := 0           # 다음에 내보낼 무리
 
 var _delay := 0.0
@@ -37,6 +41,7 @@ var _finish_at := Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group("room_flow")
+	player.died.connect(_on_player_died)
 
 
 func _exit_tree() -> void:
@@ -48,6 +53,11 @@ func start() -> void:
 	if enabled:
 		load_room(0)
 		phase = "fight"
+
+
+## 판이 끝나 마지막 화면이 떴는가. 이때부터는 일시정지를 열지 않는다.
+func is_over() -> bool:
+	return phase in ["reward", "gameover"]
 
 
 func is_last() -> bool:
@@ -79,6 +89,8 @@ func load_room(i: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if player.hp > 0 and not phase in ["off", "finish", "clear"] and not is_over():
+		elapsed += delta
 	match phase:
 		"fight":
 			_update_fight(delta)
@@ -111,13 +123,18 @@ func _physics_process(delta: float) -> void:
 			_time += delta
 			if _time >= BossData.CLEAR_TIME and player.state == "free":
 				phase = "reward"
+				result.elapsed = elapsed
+				result.best_combo = main.combo.best
 				result.mode = "reward"
 				_freeze_player()
+				ended.emit("result")
 	curtain.visible = _fade > 0.0
 	curtain.color.a = _fade
 
 
 func _update_fight(delta: float) -> void:
+	if player.hp <= 0:   # 함께 쓰러졌으면 게임오버가 먼저다
+		return
 	for m in get_tree().get_nodes_in_group("monsters"):
 		if m.hp > 0:
 			return
@@ -162,6 +179,13 @@ func _spawn(kind: String, from: String, at: Vector2) -> Node2D:
 		m.spawn_target = Room.clamp_to_floor(Vector2(center + out * (half - at.x), at.y))
 	world.add_child(m)
 	return m
+
+
+func _on_player_died() -> void:
+	phase = "gameover"
+	go_sign.mode = ""
+	_freeze_player()
+	ended.emit("gameover")
 
 
 func _freeze_player() -> void:

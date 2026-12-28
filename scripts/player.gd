@@ -8,11 +8,13 @@ const Hit := preload("res://scripts/hit_resolver.gd")
 const Fx := preload("res://scripts/fx.gd")
 const Skill := preload("res://data/skill_data.gd")
 
+signal died                    # 체력이 다해 쓰러진 뒤 PLAYER_DEATH_TIME이 지났을 때 한 번
+
 @export var speed_x := 520.0   # 좌우 이동 속도(px/s)
 @export var speed_y := 320.0   # 깊이 이동은 좌우보다 느리게
 
 var facing := 1
-var state := "free"            # free / attack / skill / hitstun / knockdown / down / getup
+var state := "free"            # free / attack / skill / hitstun / knockdown / down / getup / dead
 var combo_step := -1
 var attack_time := 0.0
 var hitstop := 0.0
@@ -47,7 +49,8 @@ func _physics_process(delta: float) -> void:
 	elif _buffer > 0.0:
 		_buffer -= delta
 	_attack_down = down
-	skills.tick(delta)
+	if hp > 0:
+		skills.tick(delta)
 	invuln = maxf(0.0, invuln - delta)
 	flash = maxf(0.0, flash - delta)
 	_pose_body()
@@ -164,7 +167,7 @@ func can_be_hit() -> bool:
 
 
 func is_down() -> bool:
-	return state in ["knockdown", "down", "getup"]
+	return state in ["knockdown", "down", "getup", "dead"]
 
 
 ## dir: 밀려나는 방향. attack: data/monster_data.gd의 attack. 맞았으면 true(무적이면 false).
@@ -208,16 +211,15 @@ func _update_hurt(delta: float) -> void:
 			if height <= 0.0 and _vz < 0.0:
 				_next_hurt("down")
 		"down":
-			if _state_time >= (Combat.PLAYER_DOWN_TIME if hp > 0 else Combat.PLAYER_REVIVE_TIME):
+			if hp > 0 and _state_time >= Combat.PLAYER_DOWN_TIME:
 				_next_hurt("getup")
+			elif hp <= 0 and _state_time >= Combat.PLAYER_DEATH_TIME:
+				_next_hurt("dead")
+				died.emit()
 		"getup":
 			if _state_time >= Combat.PLAYER_GETUP_TIME:
 				state = "free"
 				invuln = Combat.PLAYER_GETUP_INVULN
-				if hp <= 0:   # 임시: 게임오버 화면(단계 5)이 생기기 전까지 그 자리에서 체력을 채워 다시 시작
-					hp = Combat.PLAYER_HP
-					invuln = Combat.PLAYER_REVIVE_INVULN
-					Fx.notice(get_tree(), position + Vector2(0.0, -290.0), "REVIVE")
 
 
 func _next_hurt(next: String) -> void:
@@ -233,7 +235,7 @@ func _pose_body() -> void:
 			fall = 0.12
 		"knockdown":
 			fall = clampf(_state_time / 0.3, 0.0, 1.0)
-		"down":
+		"down", "dead":
 			fall = 1.0
 		"getup":
 			fall = 1.0 - clampf(_state_time / Combat.PLAYER_GETUP_TIME, 0.0, 1.0)
