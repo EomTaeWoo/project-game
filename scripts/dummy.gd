@@ -17,7 +17,7 @@ const ARM := Color("FF6B35")
 @export var facing := -1
 
 var hp := 0
-var state := "idle"     # idle / hitstun / knockdown / down / getup / windup / strike
+var state := "idle"     # idle / hitstun / airborne / knockdown / down / getup / windup / strike
 var state_time := 0.0
 var hitstop := 0.0
 var flash := 0.0
@@ -46,8 +46,9 @@ var half_width: float:
 		return size.x * 0.5
 
 
-func can_be_hit() -> bool:
-	return not (state in ["knockdown", "down", "getup"])
+## hits_down: 넘어지거나 일어나는 적도 맞히는 공격(각성기)
+func can_be_hit(hits_down := false) -> bool:
+	return hits_down or not (state in ["knockdown", "down", "getup"])
 
 
 func is_attacking() -> bool:
@@ -58,7 +59,7 @@ func is_attacking() -> bool:
 func take_hit(damage: int, dir: int, attack: Dictionary, crit: bool, tags: Array) -> void:
 	hp -= damage
 	flash = Combat.HIT_FLASH
-	hitstop = attack.hitstop
+	hitstop = maxf(hitstop, attack.hitstop)   # 컷신 정지 중 날아온 탄에 맞아도 정지가 풀리지 않게
 	state_time = 0.0
 	_kb_remaining = dir * attack.knockback
 	# 다단히트 숫자가 겹치지 않게 위로 쌓고 좌우로 흩뜨린다.
@@ -78,6 +79,11 @@ func take_hit(damage: int, dir: int, attack: Dictionary, crit: bool, tags: Array
 	if attack.knockdown or hp <= 0:
 		state = "knockdown"
 		_vz = Combat.LAUNCH_SPEED
+		_fall_dir = dir
+	elif attack.has("launch") or state == "airborne":
+		# 띄우기: 공중에 있는 동안은 계속 맞는다(저글). 추가타는 살짝만 다시 띄운다.
+		_vz = attack.get("launch", maxf(_vz, Combat.JUGGLE_SPEED))
+		state = "airborne"
 		_fall_dir = dir
 	else:
 		state = "hitstun"
@@ -100,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		"hitstun":
 			if state_time >= _hitstun:
 				_to_idle()
-		"knockdown":
+		"knockdown", "airborne":
 			_vz -= Combat.GRAVITY * delta
 			height = maxf(0.0, height + _vz * delta)
 			if height <= 0.0 and _vz < 0.0:
@@ -154,6 +160,8 @@ func _fall_amount() -> float:
 	match state:
 		"knockdown":
 			return clampf(state_time / 0.3, 0.0, 1.0)
+		"airborne":
+			return clampf(state_time / 0.4, 0.0, 1.0) * 0.5
 		"down":
 			return 1.0
 		"getup":

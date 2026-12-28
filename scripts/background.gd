@@ -10,6 +10,7 @@ const FLOOR := Color("3A3F4B")
 const GRID := Color("565D6D")
 const BELT_EDGE := Color(0.498, 0.906, 0.863, 0.55)   # #7FE7DC 반투명
 const GRID_STEP := 120.0
+const PAD := 40.0   # 화면 흔들림 때 방 밖 빈 곳이 보이지 않게 더 그리는 여백
 
 
 func _draw() -> void:
@@ -17,13 +18,13 @@ func _draw() -> void:
 	var horizon := Room.FLOOR_TOP - 40.0
 	# 하늘
 	draw_polygon(
-		PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, horizon), Vector2(0, horizon)]),
+		PackedVector2Array([Vector2(-PAD, -PAD), Vector2(w + PAD, -PAD), Vector2(w + PAD, horizon), Vector2(-PAD, horizon)]),
 		PackedColorArray([SKY_TOP, SKY_TOP, SKY_BOTTOM, SKY_BOTTOM]))
 	# 달
 	draw_circle(Vector2(1500, 230), 150.0, Color(0.5, 0.9, 0.86, 0.06))
 	draw_circle(Vector2(1500, 230), 95.0, Color("e8f4ef"))
 	# 바닥(벨트 위쪽 여백 포함)
-	draw_rect(Rect2(0, horizon, w, Room.VIEW_SIZE.y - horizon), FLOOR)
+	draw_rect(Rect2(-PAD, horizon, w + PAD * 2.0, Room.VIEW_SIZE.y - horizon + PAD), FLOOR)
 	# 격자: 세로선은 원근 느낌으로 아래로 갈수록 바깥으로 벌어지게
 	var x := 0.0
 	while x <= w:
@@ -37,5 +38,5 @@ func _draw() -> void:
 	draw_line(Vector2(0, Room.FLOOR_TOP), Vector2(w, Room.FLOOR_TOP), BELT_EDGE, 3.0)
 	draw_line(Vector2(0, Room.FLOOR_BOTTOM), Vector2(w, Room.FLOOR_BOTTOM), BELT_EDGE, 3.0)
 	# 방 경계
-	draw_rect(Rect2(0, 0, 12, Room.VIEW_SIZE.y), Color("C9A227"))
-	draw_rect(Rect2(w - 12, 0, 12, Room.VIEW_SIZE.y), Color("C9A227"))
+	draw_rect(Rect2(-PAD, -PAD, PAD + 12, Room.VIEW_SIZE.y + PAD * 2.0), Color("C9A227"))
+	draw_rect(Rect2(w - 12, -PAD, PAD + 12, Room.VIEW_SIZE.y + PAD * 2.0), Color("C9A227"))

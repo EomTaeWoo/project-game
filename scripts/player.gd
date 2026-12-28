@@ -1,15 +1,16 @@
 extends Node2D
-## 벨트스크롤 플레이어: 좌우(X) + 깊이(Y) 이동, 기본공격 3연타.
+## 벨트스크롤 플레이어: 좌우(X) + 깊이(Y) 이동, 기본공격 3연타, 스킬(player_skills.gd).
 ## position은 발바닥 위치이며, 부모 World의 Y-sort 기준이 된다.
 
 const Room := preload("res://scripts/room_config.gd")
 const Combat := preload("res://data/combat_data.gd")
+const Hit := preload("res://scripts/hit_resolver.gd")
 
 @export var speed_x := 520.0   # 좌우 이동 속도(px/s)
 @export var speed_y := 320.0   # 깊이 이동은 좌우보다 느리게
 
 var facing := 1
-var state := "free"            # free / attack
+var state := "free"            # free / attack / skill
 var combo_step := -1
 var attack_time := 0.0
 var hitstop := 0.0
@@ -19,6 +20,11 @@ var _attack_down := false
 var _hit_this_swing := {}
 
 @onready var body = $Body
+@onready var skills = $Skills
+
+
+func _ready() -> void:
+	add_to_group("player")
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +35,7 @@ func _physics_process(delta: float) -> void:
 	elif _buffer > 0.0:
 		_buffer -= delta
 	_attack_down = down
+	skills.tick(delta)
 	if hitstop > 0.0:            # 히트스톱: 공격자와 피격자만 잠깐 멈춘다
 		hitstop -= delta
 		return
@@ -37,8 +44,13 @@ func _physics_process(delta: float) -> void:
 			_update_free(delta)
 		"attack":
 			_update_attack(delta)
+		"skill":
+			if skills.update(delta):
+				state = "free"
 	body.attack_step = combo_step if state == "attack" else -1
 	body.attack_time = attack_time
+	body.skill = skills.current
+	body.skill_time = skills.time
 
 
 func _wants_attack() -> bool:
@@ -46,6 +58,8 @@ func _wants_attack() -> bool:
 
 
 func _update_free(delta: float) -> void:
+	if _start_skill():
+		return
 	if _wants_attack():
 		_start_attack(0)
 		return
@@ -62,11 +76,27 @@ func _update_free(delta: float) -> void:
 	body.moving = input != Vector2.ZERO
 
 
-func _start_attack(step: int) -> void:
+## 버퍼에 담긴 스킬이 있고 쓸 수 있으면 시작한다. 선딜 직전에 누른 방향으로 돌아선다.
+func _start_skill() -> bool:
+	if not skills.try_start():
+		return false
+	face_input()
+	state = "skill"
+	combo_step = -1
 	_buffer = 0.0
+	body.moving = false
+	return true
+
+
+func face_input() -> void:
 	var x_in := Input.get_axis("move_left", "move_right")
 	if x_in != 0.0:
 		_set_facing(1 if x_in > 0.0 else -1)
+
+
+func _start_attack(step: int) -> void:
+	_buffer = 0.0
+	face_input()
 	state = "attack"
 	combo_step = step
 	attack_time = 0.0
@@ -83,6 +113,8 @@ func _update_attack(delta: float) -> void:
 		_clamp_to_room()
 	if attack_time >= a.startup and prev <= a.startup + a.active:
 		_resolve_hits(a)
+	if attack_time >= a.startup + a.active and _start_skill():   # 타격 뒤 후딜은 스킬로 끊을 수 있다
+		return
 	var last := combo_step >= Combat.COMBO.size() - 1
 	if not last and attack_time >= a.startup + a.active and _wants_attack():
 		_start_attack(combo_step + 1)
@@ -104,22 +136,8 @@ func _resolve_hits(a: Dictionary) -> void:
 		if dx < -20.0 or dx > a.reach + enemy.half_width:
 			continue
 		_hit_this_swing[id] = true
-		var tags: Array = []
-		var mult := 1.0
-		if enemy.is_attacking():
-			tags.append("Counter")
-			mult *= Combat.COUNTER_MULT
-		if signf(position.x - enemy.position.x) == -float(enemy.facing):
-			tags.append("Back Attack")
-			mult *= Combat.BACK_ATTACK_MULT
-		var crit := randf() < Combat.CRIT_CHANCE
-		if crit:
-			mult *= Combat.CRIT_MULT
-		enemy.take_hit(int(round(a.damage * mult)), facing, a, crit, tags)
+		Hit.strike(self, enemy, facing, a)
 		hitstop = maxf(hitstop, a.hitstop)
-		var combo := get_tree().get_first_node_in_group("combo_counter")
-		if combo:
-			combo.register_hit()
 
 
 func _set_facing(f: int) -> void:

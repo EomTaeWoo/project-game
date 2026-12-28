@@ -3,10 +3,14 @@ extends RefCounted
 
 const FloatingText := preload("res://scripts/floating_text.gd")
 const HitSpark := preload("res://scripts/hit_spark.gd")
+const Data := preload("res://data/skill_data.gd")
+
+static var _dot: GradientTexture2D
 
 const CRIT_COLOR := Color("FFD60A")
 const COUNTER_COLOR := Color("7FE7DC")
 const BACK_COLOR := Color("FFC53D")
+const DOT_SIZE := 64
 
 
 static func number(tree: SceneTree, pos: Vector2, value: int, crit: bool) -> void:
@@ -16,7 +20,7 @@ static func number(tree: SceneTree, pos: Vector2, value: int, crit: bool) -> voi
 	t.font_size = 72 if crit else 48
 	t.pop = crit
 	t.position = pos
-	_add(tree, "damage_numbers", t)
+	add(tree, "damage_numbers", t)
 
 
 static func callout(tree: SceneTree, pos: Vector2, text: String) -> void:
@@ -28,17 +32,120 @@ static func callout(tree: SceneTree, pos: Vector2, text: String) -> void:
 	t.rise = 40.0
 	t.pop = true
 	t.position = pos
-	_add(tree, "damage_numbers", t)
+	add(tree, "damage_numbers", t)
 
 
 static func spark(tree: SceneTree, pos: Vector2, strong: bool) -> void:
 	var s := HitSpark.new()
 	s.radius = 70.0 if strong else 44.0
 	s.position = pos
-	_add(tree, "effects", s)
+	add(tree, "effects", s)
 
 
-static func _add(tree: SceneTree, group: String, node: Node) -> void:
+## 스킬을 쓸 수 없는 이유 등 짧은 안내
+static func notice(tree: SceneTree, pos: Vector2, text: String) -> void:
+	var t := FloatingText.new()
+	t.text = text
+	t.color = Color("B8C4D6")
+	t.font_size = 34
+	t.life = 0.6
+	t.rise = 24.0
+	t.position = pos
+	add(tree, "damage_numbers", t)
+
+
+## 화염 폭발: 바닥 빛 + 고리 + 불꽃/연기 파티클
+static func explosion(tree: SceneTree, pos: Vector2, radius: float, sparks: int) -> void:
+	glow(tree, pos, radius * 1.3, Color("FFC53D"))
+	var e: Node2D = load("res://scripts/explosion_fx.gd").new()
+	e.radius = radius
+	e.position = pos
+	add(tree, "effects", e)
+	burst(tree, pos, sparks, Color("FFC53D"), radius * 2.6, 16.0, true)
+	burst(tree, pos, 10, Color(0.34, 0.36, 0.43, 0.35), radius * 0.8, 90.0, false)
+
+
+static func shock(tree: SceneTree, pos: Vector2, radius: Vector2) -> void:
+	glow(tree, pos, radius.x, Color("2EC4B6"))
+	var e: Node2D = load("res://scripts/shock_fx.gd").new()
+	e.radius = radius
+	e.position = pos
+	add(tree, "effects", e)
+	burst(tree, pos + Vector2(0.0, -80.0), 24, Color("7FE7DC"), 700.0, 12.0, true)
+
+
+static func glow(tree: SceneTree, pos: Vector2, radius: float, color: Color) -> void:
+	var g: Node2D = load("res://scripts/glow_fx.gd").new()
+	g.radius = radius
+	g.color = color
+	g.position = pos
+	add(tree, "effects", g)
+
+
+static func shake(tree: SceneTree, amplitude: float) -> void:
+	tree.call_group("screen_shake", "add_shake", amplitude)
+
+
+## 한 번 터지는 파티클. 살아 있는 총량이 PARTICLE_BUDGET을 넘지 않게 개수를 줄인다.
+static func burst(tree: SceneTree, pos: Vector2, amount: int, color: Color, speed: float, size: float,
+		additive: bool) -> void:
+	amount = mini(amount, Data.PARTICLE_BUDGET - live_particles(tree))
+	if amount <= 0:
+		return
+	var p := CPUParticles2D.new()
+	p.add_to_group("fx_particles")
+	p.position = pos
+	p.amount = amount
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.lifetime = 0.4
+	p.direction = Vector2.UP
+	p.spread = 180.0
+	p.gravity = Vector2(0.0, 500.0) if additive else Vector2(0.0, -200.0)
+	p.initial_velocity_min = speed * 0.3
+	p.initial_velocity_max = speed
+	p.texture = soft_dot()
+	p.scale_amount_min = size * 0.5 / DOT_SIZE
+	p.scale_amount_max = size * 1.5 / DOT_SIZE
+	p.color = color
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	p.color_ramp = fade
+	if additive:
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		p.material = mat
+	p.finished.connect(p.queue_free)
+	add(tree, "effects", p)
+	p.emitting = true
+
+
+static func live_particles(tree: SceneTree) -> int:
+	var total := 0
+	for p in tree.get_nodes_in_group("fx_particles"):
+		total += p.amount
+	return total
+
+
+## 가장자리가 부드러운 흰 점(파티클·바닥 빛 공용)
+static func soft_dot() -> GradientTexture2D:
+	if _dot == null:
+		var g := Gradient.new()
+		g.set_color(0, Color.WHITE)
+		g.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+		_dot = GradientTexture2D.new()
+		_dot.gradient = g
+		_dot.width = DOT_SIZE
+		_dot.height = DOT_SIZE
+		_dot.fill = GradientTexture2D.FILL_RADIAL
+		_dot.fill_from = Vector2(0.5, 0.5)
+		_dot.fill_to = Vector2(1.0, 0.5)
+	return _dot
+
+
+## group 레이어(effects / damage_numbers / cutin)에 붙인다.
+static func add(tree: SceneTree, group: String, node: Node) -> void:
 	var layer := tree.get_first_node_in_group(group)
 	if layer:
 		layer.add_child(node)

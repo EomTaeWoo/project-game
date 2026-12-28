@@ -1,7 +1,11 @@
 extends Node2D
-## 메인 씬: 카메라 추적(좌우만, 방 경계에서 정지)과 디버그 표시.
+## 메인 씬: 카메라 추적(좌우만, 방 경계에서 정지), 화면 흔들림, 디버그 표시.
 
 const Room := preload("res://scripts/room_config.gd")
+const Skill := preload("res://data/skill_data.gd")
+
+var _shake := 0.0        # 현재 흔들림 진폭(px)
+var _shake_from := 0.0   # 감쇠를 시작한 진폭
 
 @onready var player: Node2D = $World/Player
 @onready var camera: Camera2D = $Camera2D
@@ -9,6 +13,7 @@ const Room := preload("res://scripts/room_config.gd")
 
 
 func _ready() -> void:
+	add_to_group("screen_shake")
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(Room.ROOM_WIDTH)
@@ -17,8 +22,16 @@ func _ready() -> void:
 	camera.reset_smoothing()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	camera.position = _camera_target()
+	_shake = maxf(0.0, _shake - _shake_from * delta / Skill.SHAKE_TIME)
+	camera.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _shake
+
+
+## 폭발이 이어지면 더해지지만 SHAKE_MAX를 넘지 않는다.
+func add_shake(amplitude: float) -> void:
+	_shake = minf(Skill.SHAKE_MAX, _shake + amplitude)
+	_shake_from = _shake
 
 
 func _process(_delta: float) -> void:
@@ -31,6 +44,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
 		debug_label.visible = not debug_label.visible
+		$HazardSample.visible = debug_label.visible
 
 
 ## 플레이어 X만 따라가고, 화면 절반 폭만큼 안쪽으로 고정해 방 밖이 보이지 않게 한다.
