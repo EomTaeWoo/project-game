@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""효과음과 배경음악을 합성한다(외부 샘플 없음, 오리지널). 결과: assets/audio/{sfx,bgm}/*.ogg
+"""배경음악과 일부 효과음을 합성한다(외부 샘플 없음, 오리지널). 결과: assets/audio/{sfx,bgm}/*.ogg
 필요: numpy, ffmpeg(libvorbis). 사용법: python3 tools/audio/make_audio.py [sfx|bgm]"""
 import pathlib
 import subprocess
@@ -52,7 +52,6 @@ def tone(d, f, decay, partials=((1, 1.0),)):
 
 
 BELL = ((1, 1), (2.0, .5), (3.01, .3), (4.2, .2), (5.4, .12))
-METAL = ((1, 1), (1.51, .7), (2.33, .6), (3.17, .4), (4.72, .3))
 
 
 def save(name, x, peak=0.89, quality=4):
@@ -70,51 +69,18 @@ def save(name, x, peak=0.89, quality=4):
 
 
 def sfx():
+    """Kenney 팩에 어울리는 소리가 없는 것만 합성한다. 나머지는 build_kenney.py가 만든다."""
     thud = lambda d, f0, f1, dec: sweep(d, f0, f1, 9) * env(d, .001, dec)
-    save("sfx/swing", noise(.2, 500, 3500) * env(.2, .06, .045) + .4 * noise(.2, 200, 900) * env(.2, .07, .05))
-    for i, f in enumerate((190, 170, 210)):   # 타격: 묵직한 저음 + 짧은 금속성
-        save(f"sfx/hit_{i+1}", mix((0, 1.1 * thud(.16, f * 1.5, 65, .05)), (0, .8 * noise(.05, 700, 6000) * env(.05, .001, .012)),
-                                   (0, .25 * tone(.14, f * 6.1, .03, METAL))))
-    save("sfx/hit_heavy", mix((0, 1.5 * thud(.42, 210, 42, .13)), (0, .9 * noise(.2, 200, 4200) * env(.2, .001, .04)),
-                              (.004, .3 * tone(.35, 620, .08, METAL))))
-    d = 1.35
-    x = t(d)
-    roar = noise(d, 90, 900) * (.75 + .25 * noise(d, 1, 14)) + .5 * noise(d, 900, 5200) * (.6 + .4 * noise(d, 2, 22))
-    save("sfx/flame", roar * np.minimum(1, x / .08) * np.minimum(1, (d - x) / .3))
-    save("sfx/launch", mix((0, 1.3 * thud(.5, 260, 48, .12)), (0, .8 * noise(.3, 150, 2400) * env(.3, .002, .07)), (.03, .3 * noise(.45, 1500, 6000) * env(.45, .05, .12))))
-    d = 1.3
-    save("sfx/explosion", np.tanh(1.8 * mix((0, 1.3 * thud(d, 120, 30, .34)), (0, noise(d, 40, 1100) * env(d, .003, .28)),
-                                            (0, .6 * noise(.4, 900, 7000) * env(.4, .001, .06)), (.12, .35 * noise(1.0, 200, 2500) * env(1.0, .05, .22)))))
-    d = .75
-    x = t(d)
-    buzz = np.sign(np.sin(2 * np.pi * 58 * x + 5 * noise(d, 1, 60))) * noise(d, 1200, 9000)
-    gate = (rng.random(int(d * 90) + 1) > .35).astype(float).repeat(SR // 90 + 1)[:len(x)]
-    save("sfx/shock", mix((0, buzz * gate * env(d, .004, .2)), (0, .7 * thud(.4, 900, 70, .09)), (0, .5 * noise(.08, 2500, 14000) * env(.08, .001, .02))))
-    save("sfx/crescent", mix((0, .8 * noise(.5, 900, 6500) * env(.5, .07, .11)), (0, .35 * sweep(.5, 1900, 700, 4) * env(.5, .03, .12)),
-                             (.03, .3 * tone(.6, 1318, .16, BELL)), (.07, .22 * tone(.6, 1976, .16, BELL))))
     d = 1.0   # 각성기 기 모으기: 점점 차오르다 뚝 끊겨 폭발과 대비된다
     x = t(d)
     rise = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (x * 2.4)) / SR) + .6 * np.sin(2 * np.pi * np.cumsum(165 * 2 ** (x * 2.4)) / SR)
     save("sfx/charge", (rise * .5 + .5 * noise(d, 600, 5000) * x) * (x / d) ** 1.6 * np.minimum(1, (d - x) / .05))
-    d = 2.2
-    save("sfx/awaken", np.tanh(2.2 * mix((0, 1.4 * thud(d, 150, 26, .6)), (0, noise(d, 30, 1500) * env(d, .002, .5)), (0, .7 * noise(.6, 1200, 9000) * env(.6, .001, .1)),
-                                        (.18, .5 * noise(1.6, 80, 900) * env(1.6, .05, .4)), (.05, .16 * tone(1.8, 523, .6, BELL)))))
-    save("sfx/hurt", mix((0, thud(.25, 320, 90, .07)), (0, .6 * noise(.1, 400, 3000) * env(.1, .001, .025)), (.01, .3 * sweep(.22, 700, 300, 3) * env(.22, .005, .06))))
-    save("sfx/orb", mix((0, .7 * sweep(.35, 380, 1150, 4) * env(.35, .01, .1)), (.02, .35 * tone(.35, 1568, .09, BELL))))
-    save("sfx/slam", np.tanh(1.6 * mix((0, 1.4 * thud(.7, 130, 34, .2)), (0, .9 * noise(.5, 80, 1700) * env(.5, .002, .11)), (.05, .3 * noise(.5, 700, 3500) * env(.5, .02, .12)))))
     d = .9
     save("sfx/tide", mix((0, noise(d, 250, 3200) * env(d, .05, .2)), (0, .7 * thud(.5, 170, 50, .12)), (.05, .4 * noise(.8, 2500, 9000) * env(.8, .1, .2))))
-    save("sfx/dash", mix((0, noise(.55, 200, 2600) * env(.55, .1, .13)), (0, .5 * sweep(.5, 90, 260, 3) * env(.5, .08, .14))))
-    d = .9
-    x = t(d)
-    save("sfx/portal", np.sin(2 * np.pi * np.cumsum(140 + 260 * x + 22 * np.sin(2 * np.pi * 9 * x)) / SR) * env(d, .25, .2) + .35 * noise(d, 400, 2200) * env(d, .3, .18))
     d = 1.7   # 보스: 낮은 뿔나팔 같은 울림
     x = t(d)
     horn = sum(np.sin(2 * np.pi * f * k * x * (1 + .004 * np.sin(2 * np.pi * 5 * x))) / k ** 1.1 for f in (55, 82.4, 110.4) for k in range(1, 9))
     save("sfx/roar", np.tanh(.5 * horn) * np.minimum(1, x / .12) * np.minimum(1, (d - x) / .7) + .12 * noise(d, 100, 900) * env(d, .1, .5))
-    save("sfx/go", mix((0, tone(.5, 784, .14, BELL)), (.11, tone(.6, 1175, .2, BELL))))
-    save("sfx/ui_move", tone(.09, 880, .025, ((1, 1), (2, .3))), .5)
-    save("sfx/ui_select", mix((0, tone(.2, 659, .05, BELL)), (.06, tone(.3, 988, .09, BELL))), .7)
     notes = [(0, 523), (.14, 659), (.28, 784), (.42, 1047), (.42, 784), (.42, 659), (.80, 1175), (1.0, 1319), (1.0, 1047), (1.0, 784)]
     save("sfx/clear", mix(*[(a, tone(1.9, f, .55, BELL)) for a, f in notes], *[(a, .5 * tone(1.6, f / 2, .5, ((1, 1), (2, .4)))) for a, f in notes]))
     notes = [(0, 440), (.3, 392), (.6, 349), (.95, 294), (.95, 220), (.95, 147)]

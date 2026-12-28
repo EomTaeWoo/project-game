@@ -14,12 +14,12 @@ const MUSIC := {
 }
 
 const SFX := {
-	"swing": {"files": ["sfx/swing.ogg"], "db": -11.0, "gap": 0.05, "vary": 0.08},
+	"swing": {"files": ["sfx/swing_1.ogg", "sfx/swing_2.ogg", "sfx/swing_3.ogg"], "db": -11.0, "gap": 0.05, "vary": 0.08},
 	"hit": {"files": ["sfx/hit_1.ogg", "sfx/hit_2.ogg", "sfx/hit_3.ogg"], "db": -7.0, "gap": 0.045, "vary": 0.05},
 	"hit_heavy": {"files": ["sfx/hit_heavy.ogg"], "db": -4.0, "gap": 0.06, "vary": 0.05},
 	"flame": {"files": ["sfx/flame.ogg"], "db": -6.0, "gap": 0.2, "vary": 0.03},
 	"launch": {"files": ["sfx/launch.ogg"], "db": -5.0, "gap": 0.1, "vary": 0.04},
-	"explosion": {"files": ["sfx/explosion.ogg"], "db": -3.0, "gap": 0.08, "vary": 0.08},
+	"explosion": {"files": ["sfx/explosion_1.ogg", "sfx/explosion_2.ogg"], "db": -3.0, "gap": 0.08, "vary": 0.08},
 	"shock": {"files": ["sfx/shock.ogg"], "db": -6.0, "gap": 0.1, "vary": 0.05},
 	"crescent": {"files": ["sfx/crescent.ogg"], "db": -5.0, "gap": 0.1, "vary": 0.04},
 	"charge": {"files": ["sfx/charge.ogg"], "db": -8.0, "gap": 0.2, "vary": 0.0},
