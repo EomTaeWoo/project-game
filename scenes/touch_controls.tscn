@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="1_touch"]
+[ext_resource type="Script" path="res://scripts/touch_pad.gd" id="2_pad"]
+
+[node name="TouchControls" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_touch")
+
+[node name="Pad" type="Node2D" parent="."]
+position = Vector2(300, 820)
+script = ExtResource("2_pad")
+
+[node name="DebugButton" type="Button" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 104.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_font_sizes/font_size = 32
+text = "DEBUG"
