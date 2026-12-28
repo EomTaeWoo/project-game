@@ -2,6 +2,8 @@ extends RefCounted
 ## 전투 수치(단계 1). 시간은 초, 거리는 픽셀(1920x1080 기준).
 ## 타격감 수치는 docs/03-art-and-graphics-guide.md 6절을 따른다.
 
+const Skill := preload("res://data/skill_data.gd")
+
 const DEPTH_TOLERANCE := 36.0     # 같은 라인으로 보는 깊이(Y) 허용 오차
 const CRIT_CHANCE := 0.12
 const CRIT_MULT := 1.5
@@ -14,17 +16,21 @@ const HIT_FLASH := 0.08           # 피격 플래시(흰색) 80ms
 const KNOCKBACK_SPEED := 900.0    # 넉백 이동 속도(px/s)
 const LAUNCH_SPEED := 520.0       # 다운 타격 시 떠오르는 속도
 const GRAVITY := 2400.0
+const JUGGLE_SPEED := 260.0       # 떠 있는 적을 다시 맞혔을 때 살짝 튀어 오르는 속도
 const DOWN_TIME := 0.8            # 넘어져 있는 시간
 const GETUP_TIME := 0.4           # 일어나는 시간(무적)
 
 ## 기본공격 3연타. startup → active(판정) → total(후딜 포함 끝).
 const COMBO := [
 	{"startup": 0.06, "active": 0.08, "total": 0.26, "reach": 150.0, "damage": 10,
-		"knockback": 40.0, "hitstun": 0.35, "knockdown": false, "hitstop": 0.03, "lunge": 14.0},
+		"knockback": 40.0, "hitstun": 0.35, "knockdown": false, "hitstop": 0.03, "lunge": 14.0,
+		"gauge": Skill.GAUGE_BASIC_HIT},
 	{"startup": 0.07, "active": 0.08, "total": 0.28, "reach": 160.0, "damage": 12,
-		"knockback": 40.0, "hitstun": 0.35, "knockdown": false, "hitstop": 0.03, "lunge": 14.0},
+		"knockback": 40.0, "hitstun": 0.35, "knockdown": false, "hitstop": 0.03, "lunge": 14.0,
+		"gauge": Skill.GAUGE_BASIC_HIT},
 	{"startup": 0.12, "active": 0.10, "total": 0.46, "reach": 200.0, "damage": 22,
-		"knockback": 120.0, "hitstun": 0.0, "knockdown": true, "hitstop": 0.06, "lunge": 24.0},
+		"knockback": 120.0, "hitstun": 0.0, "knockdown": true, "hitstop": 0.06, "lunge": 24.0,
+		"gauge": Skill.GAUGE_BASIC_HIT},
 ]
 
 ## Counter 확인용 더미의 공격 모션
