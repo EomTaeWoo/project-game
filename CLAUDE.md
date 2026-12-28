@@ -39,8 +39,9 @@
 | 0 프로젝트 뼈대(벨트 이동·Y정렬·카메라·디버그·터치 패드·웹 빌드) | #1 | PR #2 머지 완료 |
 | 1 전투 코어(3연타·피격·데미지 숫자·콤보·Counter/Back Attack·터치 ATK) | #3 | PR #4 머지 완료 |
 | 2 스킬과 이펙트(스킬 4개·각성기·쿨타임/마나/게이지·터치 스킬 버튼) | #5 | PR #6 머지 완료 |
-| 3 몬스터와 방 진행(몬스터 3종 AI·플레이어 피격·방 3개·GO) | #7 | 구현 완료, 머지 대기 |
-| 4 보스전 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
+| 3 몬스터와 방 진행(몬스터 3종 AI·플레이어 피격·방 3개·GO) | #7 | PR #8 머지 완료 |
+| 4 보스전(네임드·보스 2단계·체력바·달빛 바다·MISSION Clear·보상 화면) | #9 | 구현 완료, 머지 대기 |
+| 5 HUD와 게임 흐름 | 아직 없음 | 다음 차례. 이슈가 없으면 사용자에게 만들지 먼저 묻는다 |
 
 단계 5 이후는 `docs/02-development-plan.md`의 단계 개요를 따른다.
 
@@ -82,11 +83,14 @@ godot --headless --path . res://tests/stage1_tap.tscn      # 한 번 탭 = 한 �
 godot --headless --fixed-fps 60 --path . res://tests/stage2_skills.tscn   # 스킬 5개·쿨타임·마나·각성기·터치 버튼
 godot --headless --fixed-fps 60 --path . res://tests/stage3_monsters.tscn # 등장·몬스터 3종·슈퍼아머·장판·플레이어 피격·겹침
 godot --headless --fixed-fps 60 --path . res://tests/stage3_rooms.tscn    # 봇이 실제 입력으로 방 3개 클리어
+godot --headless --fixed-fps 60 --path . res://tests/stage4_boss.tscn     # 체력바·패턴별 예고 시간과 장판 안팎·2단계·클리어 연출
+godot --headless --fixed-fps 60 --path . res://tests/stage4_run.tscn      # 봇이 보스를 잡고 보상 화면까지 (시드 3개)
 
 # 스크린샷 (리눅스는 xvfb 필요, /tmp/st1_*.png로 저장)
 xvfb-run -a godot --path . --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage1_screenshots.tscn
 xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage2_screenshots.tscn   # /tmp/st2_*.png
 xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage3_screenshots.tscn   # /tmp/st3_*.png
+xvfb-run -a godot --path . --fixed-fps 60 --rendering-driver opengl3 --resolution 1920x1080 res://tests/stage4_screenshots.tscn   # /tmp/st4_*.png
 
 # 웹 빌드 (nothreads 템플릿, export_presets.cfg의 "Web" 프리셋)
 godot --headless --path . --export-release "Web" build/web/index.html
@@ -94,23 +98,25 @@ python3 tools/web_postprocess.py build/web
 ```
 
 - `tests/`는 웹 빌드에서 빠진다(`exclude_filter="tests/*"`).
-- 단계 2·3 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
+- 단계 2~4 테스트는 PASS/FAIL과 종료 코드로 판정한다. 단계 0·1 테스트는 판정 없이 값을 출력한다. 각 줄 옆 기대값(예: `should drop`)과 비교한다.
 - 웹 빌드는 wasm(35MB)을 gzip으로 줄이고 페이지가 `DecompressionStream`으로 풀어 쓴다. 정적 호스팅 아무 곳에나 `build/web`을 올리면 된다.
 
 ## 코드 구조와 관례
 
-- `scenes/main.tscn` — 루트. `World`(Y-sort: 플레이어·몬스터), `Rooms`(방 진행), `Hazards`(z -5, 장판), `Effects`(z 10), `DamageNumbers`(z 20), `Camera2D`, `Transition`(CanvasLayer 3, 방 전환 암전), `HUD`(CanvasLayer 4, 콤보 카운터·GO 표시), `TouchControls`(CanvasLayer 5), `DebugLayer`(CanvasLayer 10).
-- z_index: 배경 -10, 그림자 -1, 캐릭터 0, 이펙트 10, 데미지 숫자 20. 장판 -5, 폭발의 넓은 빛 -6, 각성기 암전 -8.
+- `scenes/main.tscn` — 루트. `World`(Y-sort: 플레이어·몬스터), `Rooms`(방 진행), `Hazards`(z -5, 장판), `Effects`(z 10), `DamageNumbers`(z 20), `Camera2D`, `Transition`(CanvasLayer 3, 방 전환 암전), `HUD`(CanvasLayer 4, 콤보 카운터·GO 표시·보스 체력바), `TouchControls`(CanvasLayer 5), `Result`(CanvasLayer 6, MISSION Clear·보상 화면), `DebugLayer`(CanvasLayer 10).
+- z_index: 배경 -10, 그림자 -1, 캐릭터 0, 이펙트 10, 데미지 숫자 20. 장판 -5, 폭발의 넓은 빛 -6, 각성기 암전 -8, 달빛 바다(보스 2단계) -9.
 - `scripts/player.gd` — 상태 `free` / `attack` / `skill` / `hitstun` / `knockdown` / `down` / `getup`. `take_hit(dir, attack)`이 피격 진입점(무적이면 false). 공격 입력은 직접 엣지 검출 + 0.2초 버퍼(`is_action_just_pressed`는 터치에서 두 번 잡혀서 쓰지 않음). 판정은 `_resolve_hits()`.
 - `scripts/player_skills.gd` — 플레이어의 자식 `Skills`. 스킬 입력·쿨타임·마나·게이지와 발동. 수치는 `data/skill_data.gd`.
 - `scripts/hit_resolver.gd` — 기본공격과 스킬이 함께 쓰는 타격 처리(Counter/Back Attack/크리티컬/콤보/게이지)와 범위 도우미.
 - `scripts/player_body.gd` — 플레이어 그리기(임시 도형). `attack_step`, `attack_time`으로 모션을 그린다.
-- `scripts/enemy.gd` — 적 공통(그룹 `enemies`). 몬스터와 더미가 상속해 `_act` / `_die` / `_draw_body`만 채운다. `super_armor`면 플래시만. 상태 idle / hitstun / airborne(띄우기, 추가타 가능) / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 보스(단계 4)도 이 인터페이스를 유지한다.
+- `scripts/enemy.gd` — 적 공통(그룹 `enemies`). 몬스터와 더미가 상속해 `_act` / `_die` / `_draw_body`만 채운다. `super_armor`면 플래시만. 상태 idle / hitstun / airborne(띄우기, 추가타 가능) / knockdown / down / getup / windup / strike. `take_hit(damage, dir, attack, crit, tags)`가 피격 진입점. 보스도 이 인터페이스를 쓴다.
 - `scripts/monster.gd` — 몬스터 3종 AI·등장·서로 밀어내기(그룹 `monsters`). 수치 `data/monster_data.gd`, 그림 `scripts/monster_art.gd`.
-- `scripts/room_flow.gd` — 무리 등장 → 전멸 → GO → 다음 방. 구성은 `data/room_data.gd`. 방 폭은 `Room.width`이고 `main.gd`의 `set_room_width()`로만 바꾼다.
+- `scripts/boss.gd` — 네임드·보스(`monster.gd` 상속). `start_pattern(이름)`으로 slam / charge / chain / flood를 시작하고 장판은 `_zones`로 관리한다. 수치 `data/boss_data.gd`, 그림 `scripts/boss_art.gd`(컷인 `boss_cutin.gd`와 함께 씀). 새 패턴의 예고(`warn`)는 0.8초 이상.
+- `scripts/hazard_zone.gd` — 붉은 장판(타원 / 직사각형 / 안전지대가 있는 광역). 판정은 그림과 같은 `contains()`로 한다.
+- `scripts/room_flow.gd` — 무리 등장 → 전멸 → GO → 다음 방. 보스방은 intro → fight → finish(느린 화면) → clear → reward. 구성은 `data/room_data.gd`. 방 폭은 `Room.width`이고 `main.gd`의 `set_room_width()`로만 바꾼다.
 - `tests/training_room.tscn` — 더미 3개를 둔 훈련장(방 진행 꺼짐). 단계 0~2 테스트가 쓴다.
 - `scripts/fx.gd` — 데미지 숫자·콜아웃·타격 불꽃·폭발·파티클(총량 상한)·화면 흔들림 헬퍼(정적 함수).
 - `data/combat_data.gd` — 전투 수치(콤보 프레임, 사거리, 데미지, 넉백, 히트스톱, 깊이 허용치 등). 수치는 코드에 박지 말고 여기에 둔다. 스킬 수치도 `data/`에 같은 방식으로 둔다.
-- 히트스톱은 공격자·피격자 각자 멈춘다(전역 `Engine.time_scale`을 쓰지 않음).
+- 히트스톱은 공격자·피격자 각자 멈춘다(전역 `Engine.time_scale`을 쓰지 않음. 보스 처치 슬로모션만 예외).
 - 그림은 아직 전부 `_draw()`로 그린 임시 도형이다. 스프라이트로 바꿀 때 03 문서 규격을 따른다.
 - 들여쓰기는 탭, 타입 힌트를 붙인다(`var x: float`, `:=`).

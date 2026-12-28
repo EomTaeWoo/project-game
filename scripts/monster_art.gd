@@ -98,12 +98,12 @@ static func _portal(m: Node2D, k: float) -> void:
 	m.draw_arc(Vector2.ZERO, r * 0.62, k * 9.0, k * 9.0 + 4.0, 24, Color(1.0, 1.0, 1.0, 0.8), 6.0)
 
 
-static func _box(m: Node2D, rect: Rect2, fill: Color, line: Color) -> void:
+static func _box(m: CanvasItem, rect: Rect2, fill: Color, line: Color) -> void:
 	m.draw_rect(rect.grow(4.0), line)
 	m.draw_rect(rect, fill)
 
 
-static func _blob(m: Node2D, pts: PackedVector2Array, fill: Color, line: Color) -> void:
+static func _blob(m: CanvasItem, pts: PackedVector2Array, fill: Color, line: Color) -> void:
 	m.draw_colored_polygon(pts, fill)
 	var ring := pts.duplicate()
 	ring.append(pts[0])

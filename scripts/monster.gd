@@ -28,7 +28,7 @@ var _zone: Node2D
 
 
 func _ready() -> void:
-	data = Data.KINDS[kind]
+	data = _load_data()
 	size = data.size
 	fill = data.fill
 	max_hp = data.hp
@@ -39,6 +39,11 @@ func _ready() -> void:
 	side = _side_now()
 	facing = -side
 	cooldown = randf_range(0.3, 1.0)
+
+
+## 종류별 수치. 네임드·보스(boss.gd)는 다른 표를 쓴다.
+func _load_data() -> Dictionary:
+	return Data.KINDS[kind]
 
 
 func _exit_tree() -> void:
@@ -61,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	if hitstop > 0.0:
 		return
 	cooldown = maxf(0.0, cooldown - delta)
-	if state != "windup":
+	if not _keeps_zone():
 		_clear_zone()
 	if is_standing():
 		_separate(delta)
@@ -182,10 +187,14 @@ func _melee_on(which: int) -> Array:
 		return m != self and m.kind != "ranged" and m.side == which and m.is_standing())
 
 
+func _speed() -> Vector2:
+	return data.speed
+
+
 ## goal 쪽으로 한 걸음. 도착했으면 true.
 func _step_to(goal: Vector2, delta: float, mult: float) -> bool:
 	var to := goal - position
-	var step := Vector2(data.speed.x, data.speed.y) * mult * delta
+	var step := _speed() * mult * delta
 	if to.length() <= 6.0:
 		return true
 	position += Vector2(clampf(to.x, -step.x, step.x), clampf(to.y, -step.y, step.y))
@@ -224,6 +233,11 @@ func _strike() -> void:
 			if Hit.inside(player.position, center, data.radius):
 				var away := signf(player.position.x - position.x)
 				player.take_hit(int(away) if away != 0.0 else facing, data.attack)
+
+
+## 지금 상태에서 장판을 남겨 두는가(아니면 치운다).
+func _keeps_zone() -> bool:
+	return state == "windup"
 
 
 func _clear_zone() -> void:
