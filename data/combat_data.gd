@@ -33,6 +33,15 @@ const COMBO := [
 		"gauge": Skill.GAUGE_BASIC_HIT},
 ]
 
+## 플레이어 체력과 피격(단계 3)
+const PLAYER_HP := 500
+const PLAYER_HIT_INVULN := 0.8     # 맞은 순간부터의 무적(경직 0.35초보다 길어 연속 피격이 없다)
+const PLAYER_DOWN_TIME := 0.6
+const PLAYER_GETUP_TIME := 0.35
+const PLAYER_GETUP_INVULN := 0.8   # 다 일어난 뒤의 무적
+const PLAYER_REVIVE_TIME := 1.6    # 체력이 다했을 때 누워 있는 시간(게임오버 화면은 단계 5)
+const PLAYER_REVIVE_INVULN := 2.0
+
 ## Counter 확인용 더미의 공격 모션
 const DUMMY_ATTACK_INTERVAL := 2.4
 const DUMMY_WINDUP := 0.6

@@ -37,5 +37,5 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-PAD, -PAD, Room.ROOM_WIDTH + PAD * 2.0, Room.VIEW_SIZE.y + PAD * 2.0),
+	draw_rect(Rect2(-PAD, -PAD, Room.width + PAD * 2.0, Room.VIEW_SIZE.y + PAD * 2.0),
 		Color(0.0, 0.0, 0.02, Data.DIM_ALPHA))

@@ -1,23 +1,22 @@
 extends Node2D
-## 임시 몬스터(훈련용 더미). 단계 1: 체력과 피격 상태만 있고 AI는 없다(단계 3).
-## attacks = true인 더미는 주기적으로 공격 모션만 취한다(Counter 판정 확인용, 플레이어를 때리지 않음).
-## 원점은 발바닥 중앙. facing 쪽에 눈(바이저)을 그려 등 뒤를 알아볼 수 있게 한다.
+## 적 공통: 체력, 피격 상태(경직·띄우기·다운·기상), 넉백, 히트스톱.
+## 훈련용 더미(tests/dummy.gd)와 몬스터(monster.gd)가 상속해 _act / _die / _draw_body만 채운다.
+## 원점은 발바닥 중앙.
 
 const Room := preload("res://scripts/room_config.gd")
 const Combat := preload("res://data/combat_data.gd")
 const Fx := preload("res://scripts/fx.gd")
 
 const OUTLINE := Color("14121c")
-const ARM := Color("FF6B35")
 
 @export var size := Vector2(130.0, 190.0)
 @export var fill := Color("9B59B6")
 @export var max_hp := 400
-@export var attacks := false
 @export var facing := -1
+@export var super_armor := false   # 경직·넉백·띄우기 무효, 피격 플래시만
 
 var hp := 0
-var state := "idle"     # idle / hitstun / airborne / knockdown / down / getup / windup / strike
+var state := "idle"     # idle / hitstun / airborne / knockdown / down / getup / windup / strike / (몬스터) spawn
 var state_time := 0.0
 var hitstop := 0.0
 var flash := 0.0
@@ -27,7 +26,6 @@ var _hitstun := 0.0
 var _kb_remaining := 0.0
 var _vz := 0.0
 var _fall_dir := 1
-var _attack_timer := 0.0
 var _stack := 0
 var _stack_time := 0.0
 var _callout_time := {}
@@ -38,7 +36,6 @@ var _callout_time := {}
 func _ready() -> void:
 	add_to_group("enemies")
 	hp = max_hp
-	_attack_timer = randf_range(0.8, Combat.DUMMY_ATTACK_INTERVAL)
 
 
 var half_width: float:
@@ -59,9 +56,6 @@ func is_attacking() -> bool:
 func take_hit(damage: int, dir: int, attack: Dictionary, crit: bool, tags: Array) -> void:
 	hp -= damage
 	flash = Combat.HIT_FLASH
-	hitstop = maxf(hitstop, attack.hitstop)   # 컷신 정지 중 날아온 탄에 맞아도 정지가 풀리지 않게
-	state_time = 0.0
-	_kb_remaining = dir * attack.knockback
 	# 다단히트 숫자가 겹치지 않게 위로 쌓고 좌우로 흩뜨린다.
 	_stack = _stack + 1 if _stack_time < 0.5 else 0
 	_stack_time = 0.0
@@ -76,6 +70,11 @@ func take_hit(damage: int, dir: int, attack: Dictionary, crit: bool, tags: Array
 			_callout_time[tag] = 0.0
 		y -= 50.0
 	Fx.spark(get_tree(), position + Vector2(-dir * half_width * 0.6, -size.y * 0.55 - height), attack.knockdown)
+	if super_armor and hp > 0:
+		return
+	hitstop = maxf(hitstop, attack.hitstop)   # 컷신 정지 중 날아온 탄에 맞아도 정지가 풀리지 않게
+	state_time = 0.0
+	_kb_remaining = dir * attack.knockback
 	if attack.knockdown or hp <= 0:
 		state = "knockdown"
 		_vz = Combat.LAUNCH_SPEED
@@ -113,27 +112,16 @@ func _physics_process(delta: float) -> void:
 				state = "down"
 				state_time = 0.0
 		"down":
+			if hp <= 0 and _die(delta):
+				return
 			if state_time >= Combat.DOWN_TIME:
 				state = "getup"
 				state_time = 0.0
 		"getup":
 			if state_time >= Combat.GETUP_TIME:
-				if hp <= 0:
-					hp = max_hp   # 훈련용: 체력이 다하면 다시 채운다
 				_to_idle()
-		"idle":
-			if attacks:
-				_attack_timer -= delta
-				if _attack_timer <= 0.0:
-					state = "windup"
-					state_time = 0.0
-		"windup":
-			if state_time >= Combat.DUMMY_WINDUP:
-				state = "strike"
-				state_time = 0.0
-		"strike":
-			if state_time >= Combat.DUMMY_STRIKE:
-				_to_idle()
+		_:
+			_act(delta)
 	shadow.height_ratio = clampf(1.0 - height / 300.0, 0.4, 1.0)
 	queue_redraw()
 
@@ -141,7 +129,16 @@ func _physics_process(delta: float) -> void:
 func _to_idle() -> void:
 	state = "idle"
 	state_time = 0.0
-	_attack_timer = Combat.DUMMY_ATTACK_INTERVAL
+
+
+## 피격 상태가 아닐 때(idle / windup / strike 등) 매 프레임 부른다.
+func _act(_delta: float) -> void:
+	pass
+
+
+## 체력이 다한 채 바닥에 누워 있는 동안 매 프레임 부른다. true면 더 진행하지 않는다(사라지는 중).
+func _die(_delta: float) -> bool:
+	return false
 
 
 func _apply_knockback(delta: float) -> void:
@@ -149,7 +146,7 @@ func _apply_knockback(delta: float) -> void:
 		return
 	var step := signf(_kb_remaining) * minf(absf(_kb_remaining), Combat.KNOCKBACK_SPEED * delta)
 	var before := position.x
-	position.x = clampf(position.x + step, Room.EDGE_MARGIN, Room.ROOM_WIDTH - Room.EDGE_MARGIN)
+	position.x = clampf(position.x + step, Room.EDGE_MARGIN, Room.width - Room.EDGE_MARGIN)
 	_kb_remaining -= step
 	if is_equal_approx(before, position.x):
 		_kb_remaining = 0.0   # 방 경계에서 멈춤
@@ -175,24 +172,9 @@ func _draw() -> void:
 	var line_col := Color.WHITE if white else OUTLINE
 	draw_set_transform(Vector2(0.0, -height), _fall_dir * _fall_amount() * PI * 0.5, Vector2.ONE)
 	var shake := Vector2(sin(state_time * 90.0) * 6.0, 0.0) if state == "hitstun" and state_time < 0.15 else Vector2.ZERO
-	var rect := Rect2(Vector2(-size.x * 0.5, -size.y) + shake, size)
-	draw_rect(rect.grow(4.0), line_col)
-	draw_rect(rect, body_col)
-	# 바이저(바라보는 쪽 표시)
-	var visor_x := rect.position.x + size.x * (0.62 if facing > 0 else 0.08)
-	draw_rect(Rect2(visor_x, rect.position.y + 28.0, size.x * 0.3, 16.0), Color.WHITE if white else Color("7FE7DC"))
-	# 공격 모션(팔): windup은 뒤로 들어 올리고, strike는 앞으로 내지른다.
-	if state == "windup" or state == "strike":
-		var k := state_time / Combat.DUMMY_WINDUP if state == "windup" else 1.0
-		var shoulder := rect.position + Vector2(size.x * (0.5 + 0.35 * facing), 60.0)
-		var tip := shoulder + (Vector2(-facing * 30.0, -150.0 * k) if state == "windup"
-			else Vector2(facing * 150.0, 10.0))
-		draw_line(shoulder, tip, line_col, 30.0)
-		draw_line(shoulder, tip, Color.WHITE if white else ARM, 20.0)
-		if state == "windup":   # 공격 예고 표시
-			draw_string(ThemeDB.fallback_font, Vector2(-30.0, rect.position.y - 40.0), "!",
-				HORIZONTAL_ALIGNMENT_CENTER, 60.0, 72, ARM)
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(rect.position.x, rect.position.y + size.y * 0.62), "DUMMY",
-		HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, OUTLINE if white else Color.WHITE)
+	_draw_body(shake, body_col, line_col, white)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_body(_shake: Vector2, _body_col: Color, _line_col: Color, _white: bool) -> void:
+	pass

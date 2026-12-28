@@ -27,7 +27,7 @@ func cast(action: String, wait: int, name: String) -> void:
 	await shot(name)
 
 func _ready() -> void:
-	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	main = load("res://tests/training_room.tscn").instantiate(); add_child(main)
 	await frames(2)
 	p = main.get_node("World/Player")
 	far = main.get_node("World/DummyFar"); mid = main.get_node("World/DummyMid"); near = main.get_node("World/DummyNear")

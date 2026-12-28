@@ -55,7 +55,7 @@ func _fly(step: float) -> void:
 		if enemy.position.x >= lo and enemy.position.x <= hi:
 			_hit[id] = true
 			Hit.strike(player, enemy, dir, skill.hit)
-	if _travelled >= skill.range or position.x < 0.0 or position.x > Room.ROOM_WIDTH:
+	if _travelled >= skill.range or position.x < 0.0 or position.x > Room.width:
 		_flying = false
 
 

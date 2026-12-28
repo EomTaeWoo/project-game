@@ -43,5 +43,10 @@ static func in_ellipse(enemy: Node2D, center: Vector2, radius: Vector2) -> bool:
 	return dx * dx + dy * dy <= 1.0
 
 
-static func same_line(enemy: Node2D, y: float) -> bool:
-	return absf(enemy.position.y - y) <= Combat.DEPTH_TOLERANCE
+## 발 위치가 바닥 타원 안인가(플레이어의 장판 판정: 그려진 테두리와 똑같이 본다).
+static func inside(pos: Vector2, center: Vector2, radius: Vector2) -> bool:
+	return ((pos - center) / radius).length_squared() <= 1.0
+
+
+static func same_line(who: Node2D, y: float) -> bool:
+	return absf(who.position.y - y) <= Combat.DEPTH_TOLERANCE
