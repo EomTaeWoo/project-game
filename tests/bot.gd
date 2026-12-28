@@ -11,14 +11,25 @@ func _init(main_node: Node) -> void:
 	p = main.get_node("World/Player")
 
 
+func press(action: String) -> void:
+	Input.action_press(action)
+
+
+## 체력이 다하면 게임오버로 판이 끝나므로, 진행만 보는 테스트에서는 위험해지면 채워 준다(가장 센 공격이 180). 채웠으면 true.
+func top_up() -> bool:
+	if p.hp > 180 or p.hp <= 0: return false
+	p.hp = 500
+	return true
+
+
 func release() -> void:
 	for a in MOVES + ACTIONS: Input.action_release(a)
 
 
 func walk_to(goal: Vector2) -> void:
 	var to: Vector2 = goal - p.position
-	if absf(to.x) > 12.0: Input.action_press("move_right" if to.x > 0.0 else "move_left")
-	if absf(to.y) > 12.0: Input.action_press("move_down" if to.y > 0.0 else "move_up")
+	if absf(to.x) > 12.0: press("move_right" if to.x > 0.0 else "move_left")
+	if absf(to.y) > 12.0: press("move_down" if to.y > 0.0 else "move_up")
 
 
 func dodge() -> bool:
@@ -51,7 +62,7 @@ func play(f: int) -> void:
 	walk_to(Vector2(best.position.x - signf(dx) * 110.0, best.position.y))
 	if absf(dx) < 150.0 and absf(best.position.y - p.position.y) < 30.0:
 		release()
-		if signf(dx) != p.facing: Input.action_press("move_right" if dx > 0.0 else "move_left")
-		if f % 60 == 0: Input.action_press("skill_%d" % (1 + (f / 60) % 4))
-		if f % 90 == 45: Input.action_press("awakening")
-		Input.action_press("attack")
+		if signf(dx) != p.facing: press("move_right" if dx > 0.0 else "move_left")
+		if f % 60 == 0: press("skill_%d" % (1 + (f / 60) % 4))
+		if f % 90 == 45: press("awakening")
+		press("attack")

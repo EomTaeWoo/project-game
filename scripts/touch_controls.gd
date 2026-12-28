@@ -5,6 +5,8 @@ extends CanvasLayer
 ## 패드와 버튼은 터치 번호(index)를 따로 기억해 여러 손가락으로 동시에 쓸 수 있다.
 ## 터치 화면이 있는 기기에서만 보이고, 키보드 조작과 함께 쓸 수 있다.
 
+signal pause_pressed
+
 const RADIUS := 130.0       # 패드 반경(뷰포트 픽셀, 1920x1080 기준)
 const DEADZONE := 0.2
 const HOME := Vector2(300.0, 820.0)   # 손을 뗐을 때 패드가 쉬는 자리
@@ -13,6 +15,8 @@ const ATTACK_RADIUS := 115.0
 const SKILL_RADIUS := 72.0
 const SKILL_CENTERS: Array[Vector2] = [Vector2(1444, 892), Vector2(1470, 734), Vector2(1590, 627),
 	Vector2(1750, 620), Vector2(1820, 455)]   # 1·2·3·4, 각성기
+const PAUSE_CENTER := Vector2(1650.0, 64.0)
+const PAUSE_RADIUS := 44.0
 const TOUCH_SLOP := 1.25    # 그림보다 조금 넓게 눌러도 인식
 
 const Data := preload("res://data/skill_data.gd")
@@ -44,12 +48,21 @@ func _ready() -> void:
 		b.skill = i
 		add_child(b)
 		_buttons[Data.SKILLS[i].action] = b
+	var pause := TouchButton.new()
+	pause.position = PAUSE_CENTER
+	pause.radius = PAUSE_RADIUS
+	pause.label = "II"
+	add_child(pause)
 	_update_pad()
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		visible = true
+		if event.pressed and event.position.distance_to(PAUSE_CENTER) <= PAUSE_RADIUS * TOUCH_SLOP:
+			get_viewport().set_input_as_handled()
+			pause_pressed.emit()
+			return
 		var action := _button_at(event.position) if event.pressed else ""
 		if action != "":
 			_held[event.index] = action
@@ -73,10 +86,21 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED] \
+			and is_node_ready():
+		release_all()
+
+
+func _exit_tree() -> void:
+	release_all()
+
+
+## 누르고 있던 패드와 버튼을 모두 놓는다. 멈추거나 판이 끝난 동안 손을 떼면 그 입력을 받지 못하기 때문이다.
+func release_all() -> void:
+	if _touch_index != -1:
 		_release()
-		for index in _held.keys():
-			_release_button(index)
+	for index in _held.keys():
+		_release_button(index)
 
 
 ## 누른 자리에서 가장 가까운(아직 안 눌린) 버튼의 액션. 없으면 빈 문자열.

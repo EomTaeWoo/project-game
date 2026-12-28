@@ -4,6 +4,7 @@ extends Control
 const Combat := preload("res://data/combat_data.gd")
 
 var count := 0
+var best := 0          # 이번 판의 최대 콤보
 var _idle := 0.0
 var _pop := 0.0
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 
 func register_hit() -> void:
 	count += 1
+	best = maxi(best, count)
 	_idle = 0.0
 	_pop = 0.12
 	number.text = str(count)

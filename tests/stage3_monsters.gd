@@ -249,8 +249,9 @@ func hurt() -> void:
 	p.hp = 10
 	p.take_hit(1, atk)
 	check("체력이 다하면 쓰러짐", p.hp == 0 and p.state == "knockdown")
-	while p.state != "free": await frames(1)
-	check("임시 부활: 체력 회복 + 무적", p.hp == Combat.PLAYER_HP and p.invuln > 1.5)
+	for i in 240: await frames(1)
+	check("체력이 다하면 일어나지 않고 게임오버", p.hp == 0 and p.state == "dead" and rooms.phase == "gameover")
+	rooms.phase = "off"; p.state = "free"; p.set_physics_process(true)   # 다음 확인을 위해 되살린다
 	await reset(Vector2(60, 780))
 	p.take_hit(-1, MData.KINDS.heavy.attack)
 	await frames(30)
